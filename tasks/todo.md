@@ -93,8 +93,8 @@
 ### T8: Página de login + proteção das páginas do admin
 **Descrição:** `admin/login.html`, `admin/index.html` (painel com links), `js/admin-guard.js` (chama `/me`; com 401, redireciona para o login; mostra o nome do usuário e o botão Sair).
 **Aceite:**
-- [ ] Abrir `/admin/index.html` sem sessão leva ao login
-- [ ] Login certo leva ao painel; Sair volta ao login
+- [x] Abrir `/admin/index.html` sem sessão leva ao login
+- [x] Login certo leva ao painel; Sair volta ao login
 **Verificar:** manual no navegador
 **Depende de:** T7
 **Arquivos:** `public/admin/login.html`, `public/admin/index.html`, `public/js/admin-guard.js`, `public/js/login.js`

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel — Área da equipe</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth="pending">
+  <header id="admin-header"></header>
+
+  <main class="container">
+    <h1>Olá, <span id="user-name"></span></h1>
+    <p class="muted">O que você quer fazer hoje?</p>
+    <div class="grid">
+      <a class="card card-link" href="/admin/atividades.html">
+        <h3>Atividades</h3><p class="muted">Cadastrar oficinas, cursos e eventos; definir horários e vagas.</p>
+      </a>
+      <a class="card card-link" href="/admin/instrutores.html">
+        <h3>Instrutores</h3><p class="muted">Cadastrar e editar instrutores.</p>
+      </a>
+      <a class="card card-link" href="/admin/inscricoes.html">
+        <h3>Inscrições</h3><p class="muted">Confirmar ou cancelar pré-inscrições; inscrever presencialmente.</p>
+      </a>
+      <a class="card card-link" href="/admin/participantes.html">
+        <h3>Participantes</h3><p class="muted">Consultar e corrigir dados dos participantes.</p>
+      </a>
+      <a class="card card-link" href="/admin/presenca.html">
+        <h3>Presença</h3><p class="muted">Fazer a chamada de cada encontro.</p>
+      </a>
+      <a class="card card-link" href="/admin/relatorios.html">
+        <h3>Relatórios</h3><p class="muted">Inscritos, ocupação de vagas e frequência.</p>
+      </a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireAdminPage } from '/js/admin-guard.js';
+    const user = await requireAdminPage();
+    document.getElementById('user-name').textContent = user.name;
+  </script>
+</body>
+</html>
