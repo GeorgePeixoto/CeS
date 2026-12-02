@@ -2,12 +2,28 @@
 // to the error handler, so routes can simply `throw`.
 import { HttpError, NotFoundError } from './errors.js';
 
+// Only same-origin files: inline <script>/<style>, on* handlers and CDNs are blocked.
+// (The Chart.js CDN, with SRI, is added here when the reports module lands.)
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 export function securityHeaders(req, res, next) {
   res.set({
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'same-origin',
     'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': CONTENT_SECURITY_POLICY,
   });
+  // Browsers only honor HSTS over HTTPS, which production is expected to use.
+  if (process.env.NODE_ENV === 'production') res.set('Strict-Transport-Security', 'max-age=31536000');
   next();
 }
 

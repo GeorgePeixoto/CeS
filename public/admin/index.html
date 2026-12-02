@@ -35,10 +35,6 @@
     </div>
   </main>
 
-  <script type="module">
-    import { requireAdminPage } from '/js/admin-guard.js';
-    const user = await requireAdminPage();
-    document.getElementById('user-name').textContent = user.name;
-  </script>
+  <script type="module" src="/js/admin-index.js"></script>
 </body>
 </html>

@@ -1,9 +1,14 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { startTestApp, silentLogger } from '../helpers.js';
 import { errorHandler } from '../../src/lib/http.js';
 import { ValidationError, ConflictError } from '../../src/lib/errors.js';
+
+const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
 
 describe('createApp', () => {
   let ctx;
@@ -33,6 +38,40 @@ describe('createApp', () => {
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(res.headers.get('x-frame-options'), 'DENY');
     assert.equal(res.headers.get('x-powered-by'), null);
+  });
+
+  test('sends a Content-Security-Policy without unsafe-inline or external origins', async () => {
+    const csp = (await ctx.client().get('/')).headers.get('content-security-policy');
+    assert.ok(csp, 'CSP header missing');
+    assert.match(csp, /default-src 'self'/);
+    assert.match(csp, /script-src 'self'(;|$)/);
+    assert.match(csp, /style-src 'self'(;|$)/);
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|https?:/);
+  });
+
+  test('sends HSTS only in production', async () => {
+    assert.equal((await ctx.client().get('/api/health')).headers.get('strict-transport-security'), null);
+
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const hsts = (await ctx.client().get('/api/health')).headers.get('strict-transport-security');
+      assert.match(hsts ?? '', /max-age=31536000/);
+    } finally {
+      process.env.NODE_ENV = previous;
+    }
+  });
+
+  test('HTML pages have no inline scripts or styles (the CSP would block them)', () => {
+    const htmlFiles = readdirSync(PUBLIC_DIR, { recursive: true }).filter((f) => f.endsWith('.html'));
+    assert.ok(htmlFiles.length > 0);
+    for (const file of htmlFiles) {
+      const html = readFileSync(join(PUBLIC_DIR, file), 'utf8');
+      const inlineScripts = [...html.matchAll(/<script\b([^>]*)>/g)].filter(([, attrs]) => !/\ssrc=/.test(attrs));
+      assert.equal(inlineScripts.length, 0, `${file}: <script> inline`);
+      assert.doesNotMatch(html, /<style\b|\sstyle=|\son[a-z]+=/i, `${file}: style ou handler inline`);
+    }
   });
 
   test('serves the public home page', async () => {
