@@ -21,3 +21,21 @@ export function createAdminUserRepository(db) {
     create: ({ name, email, passwordHash }) => toUser(insert.get(name, email, passwordHash)),
   };
 }
+
+/** SQL for the sessions table used by SqliteSessionStore. `sess` is the JSON text. */
+export function createSessionRepository(db) {
+  const byId = db.prepare('SELECT sess FROM sessions WHERE sid = ? AND expires > ?');
+  const upsert = db.prepare(`INSERT INTO sessions (sid, sess, expires) VALUES (?, ?, ?)
+    ON CONFLICT (sid) DO UPDATE SET sess = excluded.sess, expires = excluded.expires`);
+  const updateExpires = db.prepare('UPDATE sessions SET expires = ? WHERE sid = ?');
+  const remove = db.prepare('DELETE FROM sessions WHERE sid = ?');
+  const removeExpired = db.prepare('DELETE FROM sessions WHERE expires <= ?');
+
+  return {
+    findActive: (sid, now) => byId.get(sid, now)?.sess,
+    save: (sid, sess, expires) => { upsert.run(sid, sess, expires); },
+    touch: (sid, expires) => { updateExpires.run(expires, sid); },
+    remove: (sid) => { remove.run(sid); },
+    removeExpired: (now) => Number(removeExpired.run(now).changes),
+  };
+}

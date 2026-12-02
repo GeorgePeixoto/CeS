@@ -4,13 +4,19 @@ import { publicUser } from './service.js';
 
 const EIGHT_HOURS = 8 * 60 * 60 * 1000;
 
-export function sessionMiddleware(secret) {
+export function assertSessionSecret(secret) {
   if (!secret) {
     throw new Error('SESSION_SECRET não definido. Copie .env.example para .env e preencha o valor.');
   }
+}
+
+/** `store` is required: the default MemoryStore leaks memory and loses logins on restart. */
+export function sessionMiddleware(secret, store) {
+  assertSessionSecret(secret);
   return session({
     name: 'nmj.sid',
     secret,
+    store,
     resave: false,
     saveUninitialized: false,
     cookie: {

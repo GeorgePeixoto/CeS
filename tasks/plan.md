@@ -38,7 +38,7 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 ### Phase 2: `admin-auth`
 - [x] T6: Tabela `admin_users` + script `admin:create`
 - [x] T7: API de login, logout e `me` + `requireAdmin` + limite de tentativas
-- [ ] T8: Página de login + proteção das páginas do admin
+- [x] T8: Página de login + proteção das páginas do admin
 - [ ] **Checkpoint 2**
 
 ### Phase 3: `activities`
@@ -78,7 +78,7 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 | Prazo de 2 dias | Alto | Prioridades P0/P1/P2 e regra de corte acima; checkpoints com você a cada fase |
 | `node:sqlite` com API diferente do esperado ou emitindo warning | Médio | O T3 valida a API logo no começo; o acesso fica isolado em `db/connection.js` |
 | Vagas excedidas | Alto | Teste de concorrência (10 pedidos para 3 vagas) escrito antes da implementação, no T15 |
-| Sessão em memória se perde ao reiniciar o servidor | Baixo | Aceito no protótipo; registrado no BACKLOG |
+| Sessão em memória se perde ao reiniciar o servidor | Baixo | Resolvido: sessões na tabela `sessions` do SQLite (`SqliteSessionStore`, migração 003) |
 | Fuso horário no Windows (data "de hoje" errada) | Médio | `lib/dates.js` com `Intl` e fuso fixo, coberto por teste |
 | Erros de português ou tela confusa na demo | Médio | O T24 percorre o roteiro completo no navegador, com tempo reservado |
 | Dados pessoais de menores | Alto | Coleta mínima; nenhum dado pessoal nas rotas públicas nem nos relatórios; checado nos testes |

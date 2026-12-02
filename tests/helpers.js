@@ -27,8 +27,8 @@ export async function startTestApp(options = {}) {
 export function createClient(baseUrl) {
   const cookies = new Map();
 
-  async function request(method, path, body, { raw } = {}) {
-    const headers = {};
+  async function request(method, path, body, { raw, headers: extraHeaders } = {}) {
+    const headers = { ...extraHeaders };
     if (cookies.size) headers.cookie = [...cookies].map(([k, v]) => `${k}=${v}`).join('; ');
     if (body !== undefined) headers['content-type'] = 'application/json';
 
@@ -51,7 +51,7 @@ export function createClient(baseUrl) {
 
   return {
     cookies,
-    get: (path) => request('GET', path),
+    get: (path, opts) => request('GET', path, undefined, opts),
     post: (path, body, opts) => request('POST', path, body, opts),
     put: (path, body) => request('PUT', path, body),
     delete: (path) => request('DELETE', path),

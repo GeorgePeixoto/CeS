@@ -18,7 +18,7 @@ npm run check                 # node --check em todos os .js
 Copie `.env.example` para `.env` antes de rodar `dev` e `start`.
 
 ## Stack
-Node 26 (ESM) · Express 5 · SQLite via `node:sqlite` (embutido) · express-session · bcryptjs · HTML/CSS/JS puro · Chart.js 4.4.1 por CDN (só nos relatórios). Os testes usam `node:test` + `fetch` contra `createApp({ dbPath: ':memory:' })`.
+Node 26 (ESM) · Express 5 · SQLite via `node:sqlite` (embutido) · express-session (sessões no SQLite) · bcryptjs · HTML/CSS/JS puro · Chart.js 4.4.1 por CDN (só nos relatórios). Os testes usam `node:test` + `fetch` contra `createApp({ dbPath: ':memory:' })`.
 
 ## Convenções
 - Código em inglês; interface e mensagens de erro em pt-BR.

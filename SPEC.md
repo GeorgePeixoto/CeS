@@ -37,7 +37,7 @@ Hoje as informações sobre oficinas, cursos e eventos do Núcleo ficam espalhad
 | Runtime | Node.js 26.x (instalado: v26.13.0) | ESM (`"type": "module"`) |
 | Servidor | Express 5 | dependência a aprovar |
 | Banco | SQLite via `node:sqlite` (`DatabaseSync`), embutido no Node | sem dependência; arquivo em `data/nucleo.db` |
-| Sessão | `express-session` (MemoryStore) | dependência a aprovar; aceitável só para protótipo local |
+| Sessão | `express-session` com store próprio em SQLite (`SqliteSessionStore`, tabela `sessions`) | sem dependência extra; sobrevive a reinícios |
 | Hash de senha | `bcryptjs` (custo 12) | dependência a aprovar; JS puro, sem build nativo no Windows |
 | Front-end | HTML + CSS + JavaScript puro, com `fetch` na API JSON | sem framework, sem bundler |
 | Gráficos | Chart.js 4.4.1 por CDN (cdnjs) | só no módulo `reports` |
@@ -69,6 +69,7 @@ SESSION_SECRET=troque-por-um-valor-aleatorio-longo
 DB_PATH=data/nucleo.db
 NODE_ENV=development
 TZ=America/Fortaleza
+TRUST_PROXY=                     # vazio = sem proxy; 1 = um proxy reverso com HTTPS na frente
 ```
 
 ## Project Structure
@@ -76,7 +77,7 @@ TZ=America/Fortaleza
 ```
 src/
   server.js                 → só faz o listen; lê env e chama createApp
-  app.js                    → createApp({ dbPath, sessionSecret }) — usado também pelos testes
+  app.js                    → createApp({ dbPath, sessionSecret, trustProxy }) — usado também pelos testes
   db/
     connection.js           → abre o DatabaseSync, PRAGMA foreign_keys=ON, helper transaction()
     migrate.js              → aplica db/migrations/*.sql em ordem; tabela schema_migrations
@@ -85,6 +86,7 @@ src/
     validation.js           → validadores puros (string, inteiro, data, telefone, horário)
     errors.js               → classes HttpError (ValidationError 400, NotFound 404, Conflict 409, ...)
     http.js                 → asyncHandler, middleware de erro → JSON { error: { code, message, fields } }
+    config.js               → leitura de variáveis de ambiente (TRUST_PROXY)
   modules/<module-id>/
     repository.js           → SQL (prepared statements). Único lugar com SQL do módulo
     service.js              → regras de negócio (vagas, protocolo, frequência)

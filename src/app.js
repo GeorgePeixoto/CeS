@@ -4,27 +4,39 @@ import { fileURLToPath } from 'node:url';
 import { openDatabase } from './db/connection.js';
 import { migrateDatabase } from './db/migrate.js';
 import { securityHeaders, apiNotFound, errorHandler } from './lib/http.js';
-import { sessionMiddleware } from './modules/admin-auth/middleware.js';
+import { assertSessionSecret, sessionMiddleware } from './modules/admin-auth/middleware.js';
+import { createSessionRepository } from './modules/admin-auth/repository.js';
+import { SqliteSessionStore } from './modules/admin-auth/session-store.js';
 import { adminAuthRoutes } from './modules/admin-auth/routes.js';
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
 /**
  * Builds the Express app. Pass `db` to reuse an open connection, or `dbPath`
- * (':memory:' in tests). Migrations are applied on startup.
+ * (':memory:' in tests). Migrations are applied on startup. `trustProxy` is the
+ * Express "trust proxy" value (see parseTrustProxy in lib/config.js).
  */
-export function createApp({ db, dbPath = ':memory:', sessionSecret, logger = console } = {}) {
-  const sessions = sessionMiddleware(sessionSecret); // throws early if the secret is missing
+export function createApp({
+  db, dbPath = ':memory:', sessionSecret, trustProxy = false, logger = console,
+} = {}) {
+  assertSessionSecret(sessionSecret); // fail before touching the database
   const database = db ?? openDatabase(dbPath);
   migrateDatabase(database);
 
+  const sessionStore = new SqliteSessionStore({
+    repo: createSessionRepository(database),
+    onError: (err) => logger.error(err),
+  });
+
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', trustProxy);
   app.locals.db = database;
+  app.locals.sessionStore = sessionStore;
 
   app.use(securityHeaders);
   app.use(express.json({ limit: '50kb' }));
-  app.use('/api', sessions);
+  app.use('/api', sessionMiddleware(sessionSecret, sessionStore));
 
   app.get('/api/health', (req, res) => res.json({ data: { status: 'ok' } }));
   app.use(adminAuthRoutes({ db: database })); // must come before other /api/admin routes

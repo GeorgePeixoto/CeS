@@ -16,6 +16,16 @@ CREATE TABLE admin_users (
 );
 ```
 
+Migração `003_sessions.sql` (store de sessões do `express-session`):
+```sql
+CREATE TABLE sessions (
+  sid     TEXT PRIMARY KEY,
+  sess    TEXT NOT NULL,     -- JSON da sessão
+  expires INTEGER NOT NULL   -- epoch em milissegundos
+);
+CREATE INDEX sessions_expires ON sessions (expires);
+```
+
 ## Interface
 | Rota | Descrição |
 |---|---|
@@ -25,8 +35,11 @@ CREATE TABLE admin_users (
 | middleware `requireAdmin` | exportado em `src/modules/admin-auth/middleware.js`; 401 `UNAUTHORIZED` |
 
 - Sessão com `express-session`: cookie `httpOnly`, `sameSite: 'lax'`, `secure` só em produção, expira em 8h. `SESSION_SECRET` é obrigatório; sem ele, o app não sobe.
+- As sessões ficam na tabela `sessions` (`src/modules/admin-auth/session-store.js`), não em memória: o login sobrevive a um reinício e o logout apaga a linha. As expiradas são apagadas a cada 15 minutos.
+- Atrás de um proxy reverso com HTTPS, defina `TRUST_PROXY` (ex.: `1`). Sem isso o cookie `secure` não é enviado e o limite de tentativas enxerga o IP do proxy.
 - O id da sessão é regenerado no login (`req.session.regenerate`).
-- Limite de tentativas em memória: 5 falhas por e-mail+IP em 15 minutos → 429 `TOO_MANY_ATTEMPTS`.
+- Limite de tentativas em memória, contado **antes** da verificação da senha (pedidos simultâneos não furam o limite): 5 tentativas por e-mail+IP e 20 por IP em 15 minutos → 429 `TOO_MANY_ATTEMPTS`. Um login certo zera o contador do e-mail+IP. O mapa é limpo a cada minuto e guarda no máximo 10.000 entradas.
+- A senha do login não tem espaços removidos das pontas (o cadastro também não remove).
 - A mensagem de erro é a mesma para e-mail inexistente e senha errada ("E-mail ou senha inválidos.").
 - Páginas: `public/admin/login.html`. Toda página `admin/*.html` chama `/api/admin/me` ao carregar e redireciona para o login se receber 401.
 - `scripts/create-admin.js --email --name`: lê a senha do terminal (mínimo de 8 caracteres) e grava o hash com bcrypt (custo 12). Não existe cadastro de admin pela web na v1.
@@ -36,7 +49,7 @@ CREATE TABLE admin_users (
 2. Senha errada ou e-mail inexistente → 401 com a mesma mensagem.
 3. `GET /api/admin/qualquer-rota-protegida` sem sessão → 401.
 4. Depois do logout, `/api/admin/me` → 401.
-5. A 6ª tentativa errada em 15 minutos → 429.
+5. A 6ª tentativa errada em 15 minutos → 429, mesmo com as tentativas enviadas ao mesmo tempo.
 6. `password_hash` começa com `$2` e nunca é igual à senha. A senha não aparece em nenhuma resposta nem log.
 7. Respostas da API nunca incluem `password_hash`.
 

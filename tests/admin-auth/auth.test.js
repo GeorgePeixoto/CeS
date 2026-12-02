@@ -1,4 +1,4 @@
-import { test, describe, before, after, beforeEach } from 'node:test';
+import { test, describe, before, after, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestApp } from '../helpers.js';
 import { createApp } from '../../src/app.js';
@@ -88,6 +88,15 @@ describe('admin auth API', () => {
     assert.notEqual(client.cookies.get('nmj.sid'), first);
   });
 
+  test('password with spaces at the ends is not trimmed on login', async () => {
+    const credentials = { email: 'espacos@nucleo.local', password: '  senha com espaços  ' };
+    await createAdminUser(createAdminUserRepository(ctx.db), { name: 'Espaços', ...credentials }, { cost: 4 });
+
+    assert.equal((await ctx.client().post('/api/admin/login', credentials)).status, 200);
+    const trimmed = await ctx.client().post('/api/admin/login', { ...credentials, password: credentials.password.trim() });
+    assert.equal(trimmed.status, 401);
+  });
+
   test('responses never include the password hash', async () => {
     const client = ctx.client();
     const login = await client.post('/api/admin/login', CREDENTIALS);
@@ -116,6 +125,14 @@ describe('login rate limit', () => {
     assert.equal(blocked.body.error.code, 'TOO_MANY_ATTEMPTS');
   });
 
+  test('simultaneous wrong logins cannot get past the limit (attempt is reserved before bcrypt)', async () => {
+    const attempts = Array.from({ length: 10 }, () => ctx.client().post('/api/admin/login', { ...CREDENTIALS, password: 'errada-123' }));
+    const statuses = (await Promise.all(attempts)).map((res) => res.status);
+
+    assert.equal(statuses.filter((s) => s === 401).length, 5);
+    assert.equal(statuses.filter((s) => s === 429).length, 5);
+  });
+
   test('a successful login resets the failure count', async () => {
     const client = ctx.client();
     for (let i = 0; i < 4; i += 1) await client.post('/api/admin/login', { ...CREDENTIALS, password: 'errada-123' });
@@ -126,15 +143,55 @@ describe('login rate limit', () => {
 });
 
 describe('createLoginLimiter', () => {
-  test('blocks after max failures and unblocks when the window passes', () => {
-    let now = 0;
-    const limiter = createLoginLimiter({ max: 5, windowMs: 15 * 60_000, now: () => now });
-    for (let i = 0; i < 5; i += 1) limiter.fail('k');
-    assert.equal(limiter.isBlocked('k'), true);
-    assert.equal(limiter.isBlocked('other'), false);
+  const WINDOW = 15 * 60_000;
+  let now;
+  let limiter;
+  const make = (options) => {
+    now = 0;
+    limiter = createLoginLimiter({ max: 5, ipMax: 20, windowMs: WINDOW, now: () => now, ...options });
+    return limiter;
+  };
+  afterEach(() => limiter.stop());
 
-    now = 15 * 60_000 + 1;
-    assert.equal(limiter.isBlocked('k'), false);
+  test('blocks a key after max attempts and unblocks when the window passes', () => {
+    make();
+    for (let i = 0; i < 5; i += 1) assert.equal(limiter.tryAcquire('k', '1.1.1.1'), true);
+    assert.equal(limiter.tryAcquire('k', '1.1.1.1'), false);
+    assert.equal(limiter.tryAcquire('other', '1.1.1.1'), true);
+
+    now = WINDOW + 1;
+    assert.equal(limiter.tryAcquire('k', '1.1.1.1'), true);
+  });
+
+  test('blocks an IP after ipMax attempts across different e-mails (password spraying)', () => {
+    make();
+    for (let i = 0; i < 20; i += 1) assert.equal(limiter.tryAcquire(`user${i}`, '6.6.6.6'), true);
+    assert.equal(limiter.tryAcquire('user-new', '6.6.6.6'), false);
+    assert.equal(limiter.tryAcquire('user-new', '7.7.7.7'), true);
+  });
+
+  test('release clears the key and gives the attempt back to the IP', () => {
+    make({ ipMax: 2 });
+    limiter.tryAcquire('a', '1.1.1.1');
+    limiter.tryAcquire('b', '1.1.1.1');
+    assert.equal(limiter.tryAcquire('c', '1.1.1.1'), false);
+    limiter.release('b', '1.1.1.1');
+    assert.equal(limiter.tryAcquire('c', '1.1.1.1'), true);
+  });
+
+  test('sweep drops expired entries', () => {
+    make();
+    limiter.tryAcquire('k', '1.1.1.1');
+    assert.equal(limiter.size, 2);
+    now = WINDOW + 1;
+    limiter.sweep();
+    assert.equal(limiter.size, 0);
+  });
+
+  test('never holds more than maxEntries (oldest entries are evicted)', () => {
+    make({ maxEntries: 10, ipMax: Infinity });
+    for (let i = 0; i < 100; i += 1) limiter.tryAcquire(`user${i}`, '1.1.1.1');
+    assert.ok(limiter.size <= 10, `size ${limiter.size}`);
   });
 });
 

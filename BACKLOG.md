@@ -14,8 +14,7 @@ Itens fora do escopo da v1 ou adiados. Mudanças pedidas depois da validação c
 - Cancelamento da inscrição pelo próprio público
 
 ## Débitos técnicos do protótipo
-- Sessão em memória (`MemoryStore`): se perde ao reiniciar o servidor. Para produção, usar um store persistente.
-- Limite de tentativas de login em memória: zera ao reiniciar.
+- Limite de tentativas de login em memória: zera ao reiniciar e não é compartilhado entre processos (só vale com uma instância).
 - Exclusão e anonimização de dados de participantes (LGPD: direito de eliminação).
 - Sem linter nem testes E2E automatizados.
 
