@@ -123,8 +123,8 @@
 ### T10: Atividades no admin (CRUD, horários, status)
 **Descrição:** validação de atividade (`activities/validation.js`), criar, editar (substituindo os horários), alterar status e listar todas no admin. Também `countActiveEnrollments` (devolve 0 até existir a tabela de inscrições) e a regra `CAPACITY_BELOW_ENROLLED`.
 **Aceite:**
-- [ ] Critérios 1, 5 e 6 do SPEC-activities
-- [ ] `min_age` opcional é aceito e validado (inteiro de 0 a 120)
+- [x] Critérios 1, 5 e 6 do SPEC-activities
+- [x] `min_age` opcional é aceito e validado (inteiro de 0 a 120)
 **Verificar:** `npm test -- tests/activities`
 **Depende de:** T9
 **Arquivos:** `src/modules/activities/validation.js`, `src/modules/activities/repository.js`, `src/modules/activities/service.js`, `src/modules/activities/routes.js`, `tests/activities/activities-admin.test.js`

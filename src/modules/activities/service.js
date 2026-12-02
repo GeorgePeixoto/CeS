@@ -1,9 +1,10 @@
-// Business rules for categories and instructors. Only the fields in each schema are
+// Business rules for categories, instructors and activities. Only the fields in each schema are
 // read from the request body, so extra keys (id, active on create...) are ignored.
-import { ConflictError, NotFoundError } from '../../lib/errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';
 import {
-  validate, requiredString, optionalString, optionalPhoneBR, optionalEmail, boolean,
+  validate, requiredString, optionalString, optionalPhoneBR, optionalEmail, boolean, oneOf,
 } from '../../lib/validation.js';
+import { parseActivityInput } from './validation.js';
 
 const SQLITE_CONSTRAINT_UNIQUE = 2067;
 const collator = new Intl.Collator('pt-BR');
@@ -78,4 +79,87 @@ export function createInstructor(repo, input) {
 export function updateInstructor(repo, id, input) {
   getInstructor(repo, id);
   return repo.update(id, validate(input, { ...instructorFields, active: boolean() }));
+}
+
+// ---- Activities. `repos` = { activities, categories, instructors } repositories.
+
+export const ACTIVITY_STATUSES = ['draft', 'published', 'cancelled'];
+
+export function listActivities({ activities }) {
+  return activities.list();
+}
+
+export function getActivity({ activities }, id) {
+  const activity = activities.findById(id);
+  if (!activity) throw new NotFoundError();
+  return activity;
+}
+
+/**
+ * Category must exist; the instructor must exist and be active, except when it is the
+ * instructor the activity already had (deactivated later, kept on edit).
+ */
+function checkReferences({ categories, instructors }, input, current) {
+  const fields = {};
+  if (!categories.findById(input.categoryId)) fields.categoryId = 'Categoria não encontrada.';
+  if (input.instructorId !== null) {
+    const instructor = instructors.findById(input.instructorId);
+    const alreadyLinked = current?.instructor?.id === input.instructorId;
+    if (!instructor) fields.instructorId = 'Instrutor não encontrado.';
+    else if (!instructor.active && !alreadyLinked) fields.instructorId = 'Este instrutor está inativo.';
+  }
+  if (Object.keys(fields).length) throw new ValidationError(fields);
+}
+
+function saveSchedules(activities, id, schedules) {
+  for (const schedule of schedules) activities.insertSchedule(id, schedule);
+}
+
+/** Activity and schedules are written in one transaction: all or nothing. Starts as draft. */
+export function createActivity(repos, body) {
+  const input = parseActivityInput(body);
+  checkReferences(repos, input);
+  const { activities } = repos;
+  const id = activities.transaction(() => {
+    const newId = activities.insert(input);
+    saveSchedules(activities, newId, input.schedules);
+    return newId;
+  });
+  return activities.findById(id);
+}
+
+/** Full replacement (status excluded). Schedules are swapped inside the same transaction. */
+export function updateActivity(repos, id, body) {
+  const current = getActivity(repos, id);
+  if (current.status === 'cancelled') {
+    throw new ConflictError('ACTIVITY_CANCELLED', 'Atividade cancelada não pode ser editada.');
+  }
+  const input = parseActivityInput(body);
+  checkReferences(repos, input, current);
+  const { activities } = repos;
+  activities.transaction(() => {
+    const enrolled = activities.countActiveEnrollments(id);
+    if (input.capacity < enrolled) {
+      throw new ConflictError(
+        'CAPACITY_BELOW_ENROLLED',
+        `Esta atividade já tem ${enrolled} inscrições ativas; as vagas não podem ser menos que isso.`,
+      );
+    }
+    activities.update(id, input);
+    activities.deleteSchedules(id);
+    saveSchedules(activities, id, input.schedules);
+  });
+  return activities.findById(id);
+}
+
+/** draft <-> published, draft/published -> cancelled. Cancelled is final; same status is a no-op. */
+export function changeActivityStatus(repos, id, body) {
+  const current = getActivity(repos, id);
+  const { status } = validate(body, { status: oneOf(ACTIVITY_STATUSES) });
+  if (status === current.status) return current;
+  if (current.status === 'cancelled') {
+    throw new ConflictError('INVALID_STATUS_TRANSITION', 'Uma atividade cancelada não pode mudar de situação.');
+  }
+  repos.activities.setStatus(id, status);
+  return repos.activities.findById(id);
 }

@@ -81,6 +81,13 @@ Não há DELETE físico de atividades nem de instrutores na v1. Atividade sai do
 - Pelo menos um horário, e cada horário com `start_time < end_time`.
 - `category_id` e `instructor_id` precisam existir; o instrutor precisa estar ativo.
 - Reduzir `capacity` para menos que o número de inscritos ativos → 409 `CAPACITY_BELOW_ENROLLED`.
+- Atividade (corpo em camelCase, só estes campos): `title`, `description` (até 2000), `type`, `categoryId`, `instructorId` (opcional), `location` (até 200), `startDate`, `endDate`, `capacity`, `minAge` (opcional, 0 a 120) e `schedules` (1 a 14 itens `{ weekday, startTime, endTime }`). `status`, `id` e datas de criação/edição não vêm do corpo; toda atividade nasce `draft`. Erros de horário usam a chave do item, por exemplo `fields['schedules.1.endTime']`.
+- Cada horário precisa cair num dia da semana que acontece entre `startDate` e `endDate` (cálculo em UTC, sem depender do fuso da máquina). Ex.: evento de um sábado só aceita horário de sábado.
+- Horários do mesmo dia não podem se sobrepor; horários encostados (14:00–16:00 e 16:00–18:00) são aceitos.
+- Datas no passado são permitidas (registro de atividades que já aconteceram); a pré-inscrição é que recusa atividade encerrada (`ACTIVITY_ENDED`).
+- Categoria inexistente → 400 `fields.categoryId`. Instrutor inexistente ou inativo → 400 `fields.instructorId`, exceto no `PUT` quando ele já era o instrutor daquela atividade (desativado depois).
+- `PUT` substitui tudo, inclusive os horários, numa única transação (atividade + horários: tudo ou nada). `description`, `location`, `instructorId` e `minAge` vazios ou `null` viram `null`. O `PUT` não muda o `status`.
+- Status: `draft` ↔ `published`, e `draft`/`published` → `cancelled`. `cancelled` é final: mudar → 409 `INVALID_STATUS_TRANSITION`; editar com `PUT` → 409 `ACTIVITY_CANCELLED`. Pedir o status atual → 200 sem mudança.
 
 ## Critérios de aceite
 1. A equipe cria uma atividade com 2 horários → 201. O detalhe devolve os 2 horários.
