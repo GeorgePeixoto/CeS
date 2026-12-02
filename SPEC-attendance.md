@@ -9,7 +9,7 @@ A equipe registra quem esteve presente em cada encontro de uma atividade, para a
 - **Encontro:** cada data entre `start_date` e `end_date` que cai num `weekday` dos horários da atividade. As datas são calculadas, não ficam gravadas.
 - **Chamada:** feita só para inscrições `confirmed`. Inscrições `pending` aparecem num aviso ("há N inscrições pendentes de confirmação"), mas não entram na lista.
 
-## Modelo de dados (migração `005_attendance.sql`)
+## Modelo de dados (migração `006_attendance.sql`)
 ```sql
 CREATE TABLE attendance (
   id            INTEGER PRIMARY KEY,

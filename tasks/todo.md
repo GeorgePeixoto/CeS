@@ -101,23 +101,23 @@
 **Tamanho:** S
 
 ### Checkpoint 2 — Admin auth
-- [ ] `npm test` verde
-- [ ] Fluxo de login manual ok
-- [ ] Revisão com você
+- [x] `npm test` verde (100/100, com o hardening dos Blocos 1 e 2)
+- [x] Fluxo de login manual ok
+- [x] Revisão com você (auditoria + hardening, até b4128c3)
 
 ---
 
 ## Phase 3: `activities`
 
 ### T9: Categorias e instrutores (migração + API do admin)
-**Descrição:** migração 003 completa (categories, instructors, activities, activity_schedules), repositório e service de categorias e instrutores e as rotas `/api/admin/categories*` e `/api/admin/instructors*`, mais o público `GET /api/categories`.
+**Descrição:** migração 004 completa (categories, instructors, activities, activity_schedules), repositório e service de categorias e instrutores e as rotas `/api/admin/categories*` e `/api/admin/instructors*`, mais o público `GET /api/categories`.
 **Aceite:**
 - [ ] Criar, editar e listar categorias e instrutores; nome de categoria duplicado → 409
 - [ ] Desativar instrutor (`active = 0`); sem DELETE
 - [ ] Sem sessão → 401
 **Verificar:** `npm test -- tests/activities`
 **Depende de:** Checkpoint 2
-**Arquivos:** `src/db/migrations/003_activities.sql`, `src/modules/activities/repository.js`, `src/modules/activities/service.js`, `src/modules/activities/routes.js`, `tests/activities/catalog-admin.test.js`
+**Arquivos:** `src/db/migrations/004_activities.sql`, `src/modules/activities/repository.js`, `src/modules/activities/service.js`, `src/modules/activities/routes.js`, `tests/activities/catalog-admin.test.js`
 **Tamanho:** M
 
 ### T10: Atividades no admin (CRUD, horários, status)
@@ -178,13 +178,13 @@
 ## Phase 4: `enrollments`
 
 ### T15: Pré-inscrição pública com bloqueio de vagas (alto risco, TDD)
-**Descrição:** migração 004, geração de protocolo, reaproveitamento de participante (nome normalizado + telefone), validação (menor de idade → responsável obrigatório; consentimento; `min_age`; `ACTIVITY_ENDED`) e `POST /api/activities/:id/enrollments` dentro de `transaction()`. Atualizar `countActiveEnrollments` para contar de verdade.
+**Descrição:** migração 005, geração de protocolo, reaproveitamento de participante (nome normalizado + telefone), validação (menor de idade → responsável obrigatório; consentimento; `min_age`; `ACTIVITY_ENDED`) e `POST /api/activities/:id/enrollments` dentro de `transaction()`. Atualizar `countActiveEnrollments` para contar de verdade.
 **Aceite:**
 - [ ] Critérios 1–6 do SPEC-enrollments, incluindo o teste de 10 pedidos simultâneos para 3 vagas
 - [ ] `BELOW_MIN_AGE` quando a idade (em Fortaleza, na data de hoje) é menor que `min_age`
 **Verificar:** `npm test -- tests/enrollments`
 **Depende de:** Checkpoint 3
-**Arquivos:** `src/db/migrations/004_enrollments.sql`, `src/modules/enrollments/repository.js`, `src/modules/enrollments/service.js`, `src/modules/enrollments/routes.js`, `tests/enrollments/public.test.js`
+**Arquivos:** `src/db/migrations/005_enrollments.sql`, `src/modules/enrollments/repository.js`, `src/modules/enrollments/service.js`, `src/modules/enrollments/routes.js`, `tests/enrollments/public.test.js`
 **Tamanho:** M
 
 ### T16: Formulário de inscrição + consulta por protocolo
@@ -228,12 +228,12 @@
 ## Phase 5: `attendance`
 
 ### T19: Datas de encontro + API de chamada
-**Descrição:** `listSessionDates(activity)` (pura, TDD), migração 005 e as rotas `sessions`, GET e PUT de `attendance` (upsert numa transação, validação de data e de inscrição).
+**Descrição:** `listSessionDates(activity)` (pura, TDD), migração 006 e as rotas `sessions`, GET e PUT de `attendance` (upsert numa transação, validação de data e de inscrição).
 **Aceite:**
 - [ ] Critérios 1–6 do SPEC-attendance
 **Verificar:** `npm test -- tests/attendance`
 **Depende de:** Checkpoint 4
-**Arquivos:** `src/db/migrations/005_attendance.sql`, `src/modules/attendance/sessions.js`, `src/modules/attendance/repository.js`, `src/modules/attendance/routes.js`, `tests/attendance/attendance.test.js`
+**Arquivos:** `src/db/migrations/006_attendance.sql`, `src/modules/attendance/sessions.js`, `src/modules/attendance/repository.js`, `src/modules/attendance/routes.js`, `tests/attendance/attendance.test.js`
 **Tamanho:** M
 
 ### T20: Página de chamada

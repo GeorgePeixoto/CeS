@@ -5,7 +5,7 @@
 ## Objetivo
 A equipe cadastra categorias, instrutores e atividades (oficinas, cursos e eventos) com datas, horários e vagas. O público consulta a programação, pesquisa e filtra por categoria.
 
-## Modelo de dados (migração `003_activities.sql`)
+## Modelo de dados (migração `004_activities.sql`)
 ```sql
 CREATE TABLE categories (
   id   INTEGER PRIMARY KEY,

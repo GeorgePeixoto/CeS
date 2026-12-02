@@ -9,7 +9,7 @@ O público faz a pré-inscrição numa atividade sem criar conta, recebe um prot
 Coletados: **nome**, **telefone** (obrigatório), **e-mail** (opcional) e **data de nascimento** (para saber se é menor de idade e checar a idade mínima). Se a pessoa for menor de 18 anos: **nome e telefone do responsável** e **aceite do responsável** (obrigatórios).
 Não coletamos CPF, RG, endereço nem foto. O formulário exibe um aviso curto sobre a finalidade dos dados (organizar as atividades do Núcleo) e exige que a pessoa marque o aceite.
 
-## Modelo de dados (migração `004_enrollments.sql`)
+## Modelo de dados (migração `005_enrollments.sql`)
 ```sql
 CREATE TABLE participants (
   id             INTEGER PRIMARY KEY,
