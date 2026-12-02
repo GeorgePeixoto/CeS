@@ -18,11 +18,17 @@
   </header>
 
   <main class="container">
-    <h1>Programação</h1>
-    <p class="muted">Oficinas, cursos e eventos abertos à comunidade.</p>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="hero-kicker">Arte, educação e cultura no Cariri</p>
+        <h1 id="page-title">Programação</h1>
+        <p class="hero-lead">Oficinas, cursos e eventos abertos à comunidade.</p>
+      </div>
+      <img class="hero-art" src="/img/vinheta-sertao.svg" alt="" width="240" height="160">
+    </section>
     <div id="alert" class="alert" role="alert"></div>
 
-    <form id="filter-form" class="toolbar" role="search" aria-label="Filtrar atividades">
+    <form id="filter-form" class="toolbar filter-bar" role="search" aria-label="Filtrar atividades">
       <div class="field">
         <label for="filter-q">Buscar</label>
         <input id="filter-q" name="q" type="search" maxlength="100" autocomplete="off"
@@ -46,8 +52,8 @@
       <button id="clear-filters" class="btn btn-secondary" type="button">Limpar</button>
     </form>
 
-    <p id="results-count" class="muted" aria-live="polite"></p>
-    <div id="activities" class="grid"></div>
+    <p id="results-count" class="results-count" aria-live="polite"></p>
+    <div id="activities" class="grid catalog-grid"></div>
     <p id="empty-state" class="panel empty-state hidden">Nenhuma atividade encontrada.</p>
   </main>
 

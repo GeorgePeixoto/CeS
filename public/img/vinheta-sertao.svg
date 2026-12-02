@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+  <!-- Woodcut-style vignette: sun, mandacaru cactus, a bird and the hills. Original drawing for the Núcleo. -->
+  <g fill="#1f1a17">
+    <!-- sun and rays -->
+    <circle cx="182" cy="48" r="24"/>
+    <g transform="translate(182 48)">
+      <polygon points="-4,-29 4,-29 0,-43"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(30)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(60)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(90)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(120)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(150)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(180)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(210)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(240)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(270)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(300)"/>
+      <polygon points="-4,-29 4,-29 0,-43" transform="rotate(330)"/>
+    </g>
+    <!-- mandacaru: trunk and two arms -->
+    <rect x="62" y="34" width="24" height="106" rx="12"/>
+    <path d="M62 98 H50 a10 10 0 0 1 -10 -10 V62 a7 7 0 0 1 14 0 V84 H62 Z"/>
+    <path d="M86 80 H96 a8 8 0 0 0 8 -8 V50 a7 7 0 0 0 -14 0 V66 H86 Z"/>
+    <!-- hills -->
+    <path d="M0 132 Q40 112 92 126 T172 120 T240 116 V160 H0 Z"/>
+  </g>
+  <!-- gouge marks (the white cuts of a woodcut) -->
+  <g fill="none" stroke="#f4ecdc" stroke-linecap="round">
+    <circle cx="182" cy="48" r="15" stroke-width="3"/>
+    <circle cx="182" cy="48" r="6" stroke-width="3"/>
+    <path d="M70 44 V128 M78 44 V128 M47 66 V88 M97 54 V72" stroke-width="2"/>
+    <path d="M12 142 q8 -4 16 0 M44 148 q8 -4 16 0 M104 140 q8 -4 16 0 M150 150 q8 -4 16 0 M196 136 q8 -4 16 0" stroke-width="2.5"/>
+  </g>
+  <!-- bird (asa-branca) -->
+  <path d="M118 36 q8 -9 16 0 q8 -9 16 0" fill="none" stroke="#1f1a17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

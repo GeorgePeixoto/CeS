@@ -49,6 +49,34 @@ export function formatSeats(seatsAvailable, capacity) {
   return `${seatsAvailable} vagas disponíveis (de ${capacity})`;
 }
 
+// Fixed colour per category (styles.css .cat-*). New categories get the neutral one.
+const CATEGORY_CLASSES = new Set(['musica', 'teatro', 'danca', 'artes-visuais']);
+
+/** 'Música' / 'musica' / ' MÚSICA ' → 'cat-musica'; anything unknown → 'cat-outra'. */
+export function categoryClass(name) {
+  const slug = typeof name === 'string'
+    ? name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-')
+    : '';
+  return CATEGORY_CLASSES.has(slug) ? `cat-${slug}` : 'cat-outra';
+}
+
+const MONTHS_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+/** '2026-12-07' → { day: '07', month: 'dez' } for the big date on the cards; null if invalid. */
+export function dateBlock(isoDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate ?? ''));
+  const month = match && MONTHS_SHORT[Number(match[2]) - 1];
+  return month ? { day: match[3], month } : null;
+}
+
+/** Attributes of the <meter> of filled seats: amber from 60%, red from 85% (or null without a capacity). */
+export function occupancyMeter(seatsAvailable, capacity) {
+  if (!Number.isFinite(capacity) || capacity <= 0) return null;
+  const filled = Math.min(capacity, Math.max(0, capacity - seatsAvailable));
+  const share = (ratio) => Math.round(capacity * ratio * 100) / 100; // 3 × 0.6 → 1.8, not 1.7999…
+  return { value: filled, max: capacity, low: share(0.6), high: share(0.85) };
+}
+
 const fortalezaDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit',
 });

@@ -1,6 +1,8 @@
 // Programação (/): public catalog with search and filters, no page reload.
 import { api, escapeHtml, showAlert } from './api.js';
-import { formatActivityType, formatDateRange, formatSchedules, formatSeats } from './format.js';
+import {
+  categoryClass, dateBlock, formatActivityType, formatDateRange, formatSchedules, formatSeats, occupancyMeter,
+} from './format.js';
 
 const alertEl = document.getElementById('alert');
 const filterForm = document.getElementById('filter-form');
@@ -28,13 +30,26 @@ function renderCard(activity) {
     activity.location && `<li><strong>Local:</strong> ${escapeHtml(activity.location)}</li>`,
     activity.minAge !== null && `<li><strong>Idade mínima:</strong> ${escapeHtml(activity.minAge)} anos</li>`,
   ].filter(Boolean).join('');
+  // Big start date: decorative, the full range is in the "Data" line for screen readers.
+  const date = dateBlock(activity.startDate);
+  const dateHtml = date
+    ? `<div class="date-block" aria-hidden="true"><span class="date-day">${date.day}</span><span class="date-month">${date.month}</span></div>`
+    : '';
+  const meter = occupancyMeter(activity.seatsAvailable, activity.capacity);
+  const meterHtml = meter
+    ? `<meter class="seats-meter" min="0" max="${meter.max}" low="${meter.low}" high="${meter.high}" optimum="0"
+        value="${meter.value}" aria-label="Vagas preenchidas: ${meter.value} de ${meter.max}">${meter.value} de ${meter.max}</meter>`
+    : '';
 
   return `
-    <article class="card">
-      <div class="badges">
-        <span class="badge badge-primary">${escapeHtml(activity.category.name)}</span>
-        <span class="badge">${escapeHtml(formatActivityType(activity.type))}</span>
-        ${seatsBadge}
+    <article class="card catalog-card ${categoryClass(activity.category.name)}${activity.soldOut ? ' is-sold-out' : ''}">
+      <div class="catalog-card-top">
+        <div class="badges">
+          <span class="badge badge-cat">${escapeHtml(activity.category.name)}</span>
+          <span class="badge">${escapeHtml(formatActivityType(activity.type))}</span>
+          ${seatsBadge}
+        </div>
+        ${dateHtml}
       </div>
       <h3>${escapeHtml(activity.title)}</h3>
       <ul class="meta">
@@ -43,6 +58,7 @@ function renderCard(activity) {
         ${optional}
         <li><strong>Vagas:</strong> ${escapeHtml(formatSeats(activity.seatsAvailable, activity.capacity))}</li>
       </ul>
+      ${meterHtml}
       <div class="actions">
         <a class="btn${activity.soldOut ? ' btn-secondary' : ''}" href="/atividade.html?id=${encodeURIComponent(activity.id)}">${activity.soldOut ? 'Ver detalhes' : 'Ver detalhes e inscrever-se'}</a>
       </div>

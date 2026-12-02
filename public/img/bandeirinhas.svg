@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="18" viewBox="0 0 80 18">
+  <!-- Festival bunting under the header (tiled horizontally by styles.css). Original drawing. -->
+  <path d="M0 1.5 H80" stroke="#1f1a17" stroke-width="2"/>
+  <path d="M3 2 H17 V16 L10 11 L3 16 Z" fill="#a84a23"/>
+  <path d="M23 2 H37 V16 L30 11 L23 16 Z" fill="#e0a526"/>
+  <path d="M43 2 H57 V16 L50 11 L43 16 Z" fill="#2c4a7a"/>
+  <path d="M63 2 H77 V16 L70 11 L63 16 Z" fill="#4a6536"/>
+</svg>
