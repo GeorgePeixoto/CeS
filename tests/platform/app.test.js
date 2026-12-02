@@ -11,6 +11,9 @@ import { openDatabase } from '../../src/db/connection.js';
 import { ValidationError, ConflictError } from '../../src/lib/errors.js';
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
+// Chart.js 4.4.1 from cdnjs; the hash was computed from the downloaded file and matches the one cdnjs publishes.
+const CHART_JS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+const CHART_JS_SRI = 'sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==';
 
 describe('createApp', () => {
   let ctx;
@@ -66,6 +69,39 @@ describe('createApp', () => {
     assert.match(csp, /style-src 'self'(;|$)/);
     assert.match(csp, /frame-ancestors 'none'/);
     assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval|https?:/);
+  });
+
+  test('only /admin/relatorios.html also allows the exact Chart.js 4.4.1 file (decision K)', async () => {
+    const scriptSrc = async (path) => {
+      const csp = (await ctx.client().get(path)).headers.get('content-security-policy') ?? '';
+      assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/, path);
+      return csp.split('; ').find((d) => d.startsWith('script-src'));
+    };
+    for (const path of ['/admin/relatorios.html', '/admin/relatorios.html?from=2026-01-01&category=1']) {
+      assert.equal(await scriptSrc(path), `script-src 'self' ${CHART_JS_URL}`, path);
+    }
+    for (const path of ['/', '/admin/presenca.html', '/admin/relatorios', '/js/admin-reports.js', '/api/health', '/api/admin/reports/summary']) {
+      assert.equal(await scriptSrc(path), "script-src 'self'", path);
+    }
+    // A missing file gets Express's own 404 policy (default-src 'none'): never the CDN either.
+    const missing = (await ctx.client().get('/admin/relatorios.htmlx')).headers.get('content-security-policy') ?? '';
+    assert.doesNotMatch(missing, /cdnjs/);
+  });
+
+  test('external scripts: only the Chart.js file on the reports page, with SHA-512 SRI and crossorigin="anonymous"', () => {
+    const htmlFiles = readdirSync(PUBLIC_DIR, { recursive: true }).filter((f) => f.endsWith('.html'));
+    let found = 0;
+    for (const file of htmlFiles) {
+      const html = readFileSync(join(PUBLIC_DIR, file), 'utf8');
+      for (const [tag] of html.matchAll(/<script\b[^>]*\ssrc="(?:https?:)?\/\/[^"]*"[^>]*>/g)) {
+        found += 1;
+        assert.equal(file.replaceAll('\\', '/'), 'admin/relatorios.html', `${file}: script externo fora da página de relatórios`);
+        assert.match(tag, new RegExp(`\\ssrc="${CHART_JS_URL.replaceAll('.', '\\.')}"`), tag);
+        assert.match(tag, new RegExp(`\\sintegrity="${CHART_JS_SRI.replace(/[+/=]/g, '\\$&')}"`), tag);
+        assert.match(tag, /\scrossorigin="anonymous"/, tag);
+      }
+    }
+    assert.equal(found, 1, 'the reports page loads Chart.js exactly once');
   });
 
   test('sends HSTS only in production', async () => {

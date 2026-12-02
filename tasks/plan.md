@@ -63,9 +63,9 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 - [x] **Checkpoint 5**
 
 ### Phase 6: `reports`
-- [ ] T21: API de resumo
-- [ ] T22: Página de relatórios (cartões, tabela, filtros)
-- [ ] T23: Gráficos com Chart.js
+- [x] T21: API de resumo
+- [x] T22: Página de relatórios (cartões, tabela, filtros)
+- [x] T23: Gráficos com Chart.js
 - [ ] **Checkpoint 6**
 
 ### Phase 7: Entrega

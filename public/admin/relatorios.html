@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Relatórios — Área da equipe</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth="pending">
+  <header id="admin-header"></header>
+
+  <main class="container">
+    <h1>Relatórios</h1>
+    <p class="muted">Procura e participação por atividade. Só números: nenhum dado pessoal aparece aqui. Rascunhos ficam de fora.</p>
+    <div id="reports-alert" class="alert" role="alert"></div>
+
+    <form id="filter-form" class="toolbar" aria-label="Filtrar relatórios" novalidate>
+      <div class="field">
+        <label for="filter-from">Início a partir de</label>
+        <input id="filter-from" name="from" type="date">
+      </div>
+      <div class="field">
+        <label for="filter-to">Início até</label>
+        <input id="filter-to" name="to" type="date">
+      </div>
+      <div class="field">
+        <label for="filter-category">Categoria</label>
+        <select id="filter-category" name="category">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+      <div class="row-actions">
+        <button class="btn" type="submit">Aplicar</button>
+        <button id="filter-clear" class="btn btn-secondary" type="button">Limpar</button>
+      </div>
+    </form>
+
+    <section class="stat-grid" aria-label="Totais">
+      <div class="panel stat"><span class="stat-label">Atividades</span><strong id="total-activities" class="stat-value">—</strong></div>
+      <div class="panel stat"><span class="stat-label">Inscrições ativas</span><strong id="total-enrollments" class="stat-value">—</strong></div>
+      <div class="panel stat"><span class="stat-label">Participantes</span><strong id="total-participants" class="stat-value">—</strong></div>
+      <div class="panel stat"><span class="stat-label">Ocupação das vagas</span><strong id="total-occupancy" class="stat-value">—</strong></div>
+      <div class="panel stat"><span class="stat-label">Frequência</span><strong id="total-attendance" class="stat-value">—</strong></div>
+    </section>
+
+    <p id="charts-unavailable" class="alert alert-info hidden" role="status">
+      Gráficos indisponíveis no momento (não foi possível carregar a biblioteca). Os números da tabela continuam valendo.
+    </p>
+    <section id="charts" class="chart-grid hidden" aria-label="Gráficos">
+      <article class="panel">
+        <h2>Inscritos × vagas por atividade</h2>
+        <div class="chart-box"><canvas id="chart-occupancy" role="img" aria-label="Gráfico de barras: inscritos e vagas por atividade"></canvas></div>
+      </article>
+      <article class="panel">
+        <h2>Frequência (%) por atividade</h2>
+        <div class="chart-box"><canvas id="chart-attendance" role="img" aria-label="Gráfico de barras: frequência por atividade"></canvas></div>
+      </article>
+    </section>
+
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">Por atividade</h2>
+      <div id="report-table-wrap" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><button class="sort" type="button" data-sort="title">Atividade</button></th>
+              <th><button class="sort" type="button" data-sort="category">Categoria</button></th>
+              <th><button class="sort" type="button" data-sort="startDate">Início</button></th>
+              <th class="num"><button class="sort" type="button" data-sort="capacity">Vagas</button></th>
+              <th class="num"><button class="sort" type="button" data-sort="enrolled">Inscritos</button></th>
+              <th class="num"><button class="sort" type="button" data-sort="confirmed">Confirmados</button></th>
+              <th class="num"><button class="sort" type="button" data-sort="occupancy">Ocupação</button></th>
+              <th class="num"><button class="sort" type="button" data-sort="attendanceRate">Frequência</button></th>
+            </tr>
+          </thead>
+          <tbody id="report-tbody"></tbody>
+        </table>
+      </div>
+      <p id="report-empty" class="panel empty-state hidden">Nenhuma atividade publicada ou cancelada neste filtro.</p>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+    integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script type="module" src="/js/admin-reports.js"></script>
+</body>
+</html>

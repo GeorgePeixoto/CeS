@@ -255,8 +255,8 @@
 ### T21: API de resumo
 **Descrição:** `GET /api/admin/reports/summary` com totais, `byActivity` e `byCategory`, filtros `from`/`to`/`category` e frequência `null` quando não há registros.
 **Aceite:**
-- [ ] Critérios 1–4 e 6 do SPEC-reports
-- [ ] A resposta não contém nenhum dado pessoal
+- [x] Critérios 1–4 e 6 do SPEC-reports
+- [x] A resposta não contém nenhum dado pessoal
 **Verificar:** `npm test -- tests/reports`
 **Depende de:** Checkpoint 5 (ou Checkpoint 4, se o attendance for cortado: nesse caso a frequência fica sempre `null`)
 **Arquivos:** `src/modules/reports/repository.js`, `src/modules/reports/routes.js`, `src/app.js`, `tests/reports/summary.test.js`
@@ -264,7 +264,7 @@
 
 ### T22: Página de relatórios (cartões, tabela, filtros) — plano B termina aqui
 **Aceite:**
-- [ ] Cartões e tabela ordenável batem com a API; os filtros funcionam
+- [x] Cartões e tabela ordenável batem com a API; os filtros funcionam
 **Verificar:** manual
 **Depende de:** T21
 **Arquivos:** `public/admin/relatorios.html`, `public/js/admin-reports.js`
@@ -273,7 +273,7 @@
 ### T23: Gráficos com Chart.js
 **Descrição:** gráficos de inscritos × vagas e de frequência por atividade (Chart.js 4.4.1 via cdnjs), responsivos.
 **Aceite:**
-- [ ] Critério 5 do SPEC-reports
+- [x] Critério 5 do SPEC-reports
 **Verificar:** manual em 360px e 1280px de largura
 **Depende de:** T22
 **Arquivos:** `public/admin/relatorios.html`, `public/js/admin-reports.js`

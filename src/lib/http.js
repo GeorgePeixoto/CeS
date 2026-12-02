@@ -3,10 +3,9 @@
 import { HttpError, NotFoundError } from './errors.js';
 
 // Only same-origin files: inline <script>/<style>, on* handlers and CDNs are blocked.
-// (The Chart.js CDN, with SRI, is added here when the reports module lands.)
-const CONTENT_SECURITY_POLICY = [
+const cspWith = (scriptSrc) => [
   "default-src 'self'",
-  "script-src 'self'",
+  `script-src ${scriptSrc}`,
   "style-src 'self'",
   "img-src 'self' data:",
   "object-src 'none'",
@@ -15,12 +14,19 @@ const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+// Chart.js 4.4.1 (cdnjs). Only this exact file, and only on the reports page; the page
+// loads it with integrity (SHA-512) + crossorigin="anonymous", so a changed file is refused.
+const CHART_JS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+const REPORTS_PAGE = '/admin/relatorios.html';
+const CONTENT_SECURITY_POLICY = cspWith("'self'");
+const REPORTS_CONTENT_SECURITY_POLICY = cspWith(`'self' ${CHART_JS_URL}`);
+
 export function securityHeaders(req, res, next) {
   res.set({
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'same-origin',
     'X-Frame-Options': 'DENY',
-    'Content-Security-Policy': CONTENT_SECURITY_POLICY,
+    'Content-Security-Policy': req.path === REPORTS_PAGE ? REPORTS_CONTENT_SECURITY_POLICY : CONTENT_SECURITY_POLICY,
   });
   // Browsers only honor HSTS over HTTPS, which production is expected to use.
   if (process.env.NODE_ENV === 'production') res.set('Strict-Transport-Security', 'max-age=31536000');
