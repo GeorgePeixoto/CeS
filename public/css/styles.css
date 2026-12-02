@@ -959,3 +959,170 @@ body[data-auth] .stat-grid .stat {
   .cordel-caption.is-changing { animation: none; }
   .cordel-card-body { transition: none; }
 }
+
+/* ===== Credential badge ("crachá"): success screen and lookup (credential-badge.js) ===== */
+.credential-host { display: flex; justify-content: center; margin: 4px 0 18px; }
+.credential-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.credential-swing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: badge-swing 4s ease-in-out infinite;
+}
+.credential-swing:hover, .credential-swing:focus-within { animation-play-state: paused; }  /* easier to read and click */
+@keyframes badge-swing {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+/* Lanyard in the category colour and the metal clip */
+.credential-lanyard {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 62px;
+  background: linear-gradient(90deg, var(--cat) 0 38%, rgb(23 18 13 / 0.22) 38% 62%, var(--cat) 62%);
+  border-left: 2px solid #17120d;
+  border-right: 2px solid #17120d;
+}
+.credential-clip {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  z-index: 3;
+  width: 30px;
+  height: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #e2dfd9, #8d8880);
+  border: 2px solid #17120d;
+  border-radius: 4px 4px 7px 7px;
+}
+.credential-clip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 12px;
+  height: 5px;
+  transform: translateX(-50%);
+  background: #17120d;
+  border-radius: 3px;
+}
+
+/* The badge is the flip button: 3D card with a front and a back */
+.credential {
+  display: block;
+  width: min(264px, 82vw);
+  margin: -8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  perspective: 900px;
+}
+.credential:focus-visible { outline: 3px solid var(--color-anil); outline-offset: 6px; border-radius: 12px; }
+.credential-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.credential[data-flipped='1'] .credential-inner { transform: rotateY(180deg); }
+.credential-face {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 340px;
+  padding: 30px 16px 14px;
+  border: 3px solid #17120d;
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 #17120d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.credential-face > span { display: block; }
+
+.credential-front { background: #fbfaf7; color: #17120d; }
+.credential-slot {                  /* punched slot for the clip */
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 46px;
+  height: 9px;
+  transform: translateX(-50%);
+  background: var(--color-bg);
+  border: 2px solid #17120d;
+  border-radius: 5px;
+}
+.credential-band {
+  align-self: stretch;
+  margin: 4px -16px 8px;
+  padding: 5px 8px;
+  background: var(--cat);
+  color: var(--cat-text);
+  border-top: 2px solid #17120d;
+  border-bottom: 2px solid #17120d;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.credential .credential-medal {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  margin: 4px 0 6px;
+  border-radius: 50%;
+  background: #17120d;
+  color: #fbfaf7;
+  box-shadow: 0 0 0 4px #fbfaf7, 0 0 0 8px var(--cat), 0 0 0 10px #17120d;
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1;
+}
+.credential-name { font-weight: 800; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
+.credential-activity { font-size: 0.9rem; line-height: 1.3; color: var(--color-muted); }
+.credential .status-stamp { font-size: 0.95rem; margin: 4px 0 2px; transform: rotate(-3deg); }
+
+/* Decorative barcode: bar widths are classes (no inline style) */
+.credential .credential-barcode { display: flex; align-items: stretch; height: 38px; margin-top: auto; padding-top: 6px; }
+.credential .bc { display: block; height: 100%; }
+.bc-bar { background: #17120d; }
+.bc-w1 { width: 2px; }
+.bc-w2 { width: 4px; }
+.bc-w3 { width: 6px; }
+
+.credential-back { background: #17120d; color: #fbfaf7; transform: rotateY(180deg); justify-content: center; gap: 10px; }
+.credential-mark { font-family: var(--font-display); font-size: 2.4rem; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-accent); }
+.credential-label { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #d9cbb5; }
+.credential-protocol {
+  padding: 4px 10px;
+  border: 2px dashed var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;   /* the protocol is read as one block at the front desk */
+}
+.credential-detail { font-size: 0.9rem; line-height: 1.35; }
+.credential-note { margin-top: 6px; font-size: 0.85rem; font-weight: 700; color: var(--color-accent); }
+.credential-hint { margin: 16px 0 0; font-size: 0.85rem; color: var(--color-muted); text-align: center; }
+
+/* Lookup: badge beside the details from 640px */
+.lookup-grid { display: grid; gap: 8px; }
+@media (min-width: 640px) {
+  .lookup-grid { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 24px; }
+  .lookup-grid .credential-host { margin-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credential-swing { animation: none; }
+  .credential-inner { transition: none; }   /* the flip is instant */
+}

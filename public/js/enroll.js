@@ -2,7 +2,8 @@
 // (age in Fortaleza); the server repeats every check and has the final word.
 import { api, clearFieldErrors, handleFormError, showAlert } from './api.js';
 import { setupCopyButton } from './clipboard.js';
-import { enrollmentState, isMinor } from './format.js';
+import { renderBadge } from './credential-badge.js';
+import { enrollmentState, formatDateRange, formatSchedules, isMinor } from './format.js';
 
 const section = document.getElementById('enroll-section');
 const form = document.getElementById('enroll-form');
@@ -57,6 +58,14 @@ export function setupEnrollForm(activity, onEnrolled) {
       form.classList.add('hidden');
       soldOutEl.classList.add('hidden');
       document.getElementById('enroll-protocol').textContent = result.protocol;
+      renderBadge(document.getElementById('enroll-badge'), {
+        name: body.name.trim(),
+        title: activity.title,
+        category: activity.category.name,
+        status: 'pending',
+        protocol: result.protocol,
+        details: [activity.location, formatDateRange(activity.startDate, activity.endDate), formatSchedules(activity.schedules)],
+      });
       // Only the protocol goes in the link: the phone stays out of URLs and browser history.
       document.getElementById('enroll-lookup-link').href = `/consulta.html?protocol=${encodeURIComponent(result.protocol)}`;
       successEl.classList.remove('hidden');

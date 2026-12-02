@@ -1,6 +1,7 @@
 // Consultar inscrição (/consulta.html). The protocol may come in the URL (link from the
 // success screen); the phone is always typed, so it never ends up in URLs or history.
 import { api, escapeHtml, showAlert } from './api.js';
+import { renderBadge } from './credential-badge.js';
 import { categoryClass, formatActivityType, formatDateRange, formatSchedules } from './format.js';
 
 const form = document.getElementById('lookup-form');
@@ -23,13 +24,24 @@ function render(data) {
       ${badge}
     </div>
     <p class="muted">${escapeHtml(note)}</p>
+    <div class="lookup-grid">
+    <div id="lookup-badge" class="credential-host"></div>
     <ul class="meta detail-meta">
       <li><strong>Participante:</strong> ${escapeHtml(data.participantName)}</li>
       <li><strong>Atividade:</strong> ${escapeHtml(a.title)} (${escapeHtml(formatActivityType(a.type))} · ${escapeHtml(a.category.name)})</li>
       <li><strong>Período:</strong> ${escapeHtml(formatDateRange(a.startDate, a.endDate))}</li>
       <li><strong>Horários:</strong> ${escapeHtml(formatSchedules(a.schedules))}</li>
       ${a.location ? `<li><strong>Local:</strong> ${escapeHtml(a.location)}</li>` : ''}
-    </ul>`;
+    </ul>
+    </div>`;
+  renderBadge(resultEl.querySelector('#lookup-badge'), {
+    name: data.participantName,
+    title: a.title,
+    category: a.category.name,
+    status: data.status,
+    protocol: data.protocol,
+    details: [a.location, formatDateRange(a.startDate, a.endDate), formatSchedules(a.schedules)],
+  });
   resultEl.className = `panel narrow lookup-result ${categoryClass(a.category.name)}`;
 }
 
