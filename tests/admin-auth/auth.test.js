@@ -56,6 +56,12 @@ describe('admin auth API', () => {
     assert.ok(res.body.error.fields.password);
   });
 
+  test('login password over 72 UTF-8 bytes → 400 (37 accented characters)', async () => {
+    const res = await ctx.client().post('/api/admin/login', { ...CREDENTIALS, password: 'á'.repeat(37) });
+    assert.equal(res.status, 400);
+    assert.ok(res.body.error.fields.password);
+  });
+
   test('every /api/admin route requires a session, even unknown ones', async () => {
     const client = ctx.client();
     for (const path of ['/api/admin/me', '/api/admin/qualquer-rota-protegida']) {
@@ -198,5 +204,9 @@ describe('createLoginLimiter', () => {
 describe('configuration', () => {
   test('createApp refuses to start without a session secret', () => {
     assert.throws(() => createApp({ dbPath: ':memory:', sessionSecret: '' }), /SESSION_SECRET/);
+  });
+
+  test('createApp requires dbPath or db (no silent in-memory fallback)', () => {
+    assert.throws(() => createApp({ sessionSecret: 'x' }), /dbPath/);
   });
 });

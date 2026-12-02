@@ -60,6 +60,12 @@ describe('validators', () => {
     assert.equal(optionalInteger({ min: 0 })('12'), 12);
   });
 
+  test('integer rejects values beyond Number.MAX_SAFE_INTEGER (would lose precision)', () => {
+    assert.equal(integer()('9007199254740991'), 9007199254740991);
+    assert.throws(() => integer()('9007199254740993'), /número/i);
+    assert.throws(() => integer()('-9007199254740993'), /número/i);
+  });
+
   test('isoDate accepts only real calendar dates', () => {
     assert.equal(isoDate()('2026-11-13'), '2026-11-13');
     assert.throws(() => isoDate()('2026-02-30'));

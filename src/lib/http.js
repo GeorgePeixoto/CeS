@@ -32,8 +32,9 @@ export function apiNotFound(req, res, next) {
 }
 
 export function errorHandler({ logger = console } = {}) {
-  // eslint-disable-next-line no-unused-vars
   return (err, req, res, next) => {
+    // Response already started: Express's default handler closes the connection.
+    if (res.headersSent) return next(err);
     if (err instanceof HttpError) {
       const body = { code: err.code, message: err.message };
       if (err.fields) body.fields = err.fields;

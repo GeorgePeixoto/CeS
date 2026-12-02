@@ -13,11 +13,16 @@ const requiredEmail = () => (value) => {
   return email;
 };
 
+// bcrypt only uses the first 72 bytes; accented letters take 2 bytes in UTF-8.
+const MAX_PASSWORD_BYTES = 72;
+const PASSWORD_TOO_LONG = 'A senha pode ter no máximo 72 caracteres (letras com acento contam como 2).';
+const isPasswordTooLong = (value) => Buffer.byteLength(value, 'utf8') > MAX_PASSWORD_BYTES;
+
 const newPassword = () => (value) => {
   if (typeof value !== 'string' || value.length < 8) {
     throw new FieldError('A senha precisa ter pelo menos 8 caracteres.');
   }
-  if (value.length > 72) throw new FieldError('A senha pode ter no máximo 72 caracteres.');
+  if (isPasswordTooLong(value)) throw new FieldError(PASSWORD_TOO_LONG);
   return value;
 };
 
@@ -41,7 +46,7 @@ export function verifyPassword(password, passwordHash) {
 /** Login password: required, but never trimmed (spaces are part of the password). */
 const loginPassword = () => (value) => {
   if (typeof value !== 'string' || value === '') throw new FieldError('Campo obrigatório.');
-  if (value.length > 72) throw new FieldError('Use no máximo 72 caracteres.');
+  if (isPasswordTooLong(value)) throw new FieldError(PASSWORD_TOO_LONG);
   return value;
 };
 

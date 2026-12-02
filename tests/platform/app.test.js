@@ -155,6 +155,17 @@ describe('errorHandler', () => {
     assert.equal((await res.json()).error.code, 'NO_SEATS');
   });
 
+  test('error after the response started is passed on (no "headers already sent" crash)', () => {
+    const err = new Error('late failure');
+    const res = {
+      headersSent: true,
+      status() { throw new Error('must not set the status after headers were sent'); },
+    };
+    let forwarded;
+    errorHandler({ logger: silentLogger })(err, {}, res, (e) => { forwarded = e; });
+    assert.equal(forwarded, err);
+  });
+
   test('unexpected error → 500 without leaking details', async () => {
     const res = await fetch(`${baseUrl}/boom`);
     assert.equal(res.status, 500);

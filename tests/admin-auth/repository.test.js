@@ -55,6 +55,17 @@ describe('admin users', () => {
     );
   });
 
+  test('password limit is 72 UTF-8 bytes (bcrypt ignores the rest), not 72 characters', async () => {
+    const at72Bytes = 'á'.repeat(36); // 36 characters, 2 bytes each
+    const user = await createAdminUser(repo, { name: 'A', email: 'a@nucleo.local', password: at72Bytes }, { cost: FAST_COST });
+    assert.equal(await verifyPassword(at72Bytes, repo.findByEmail(user.email).passwordHash), true);
+
+    await assert.rejects(
+      createAdminUser(repo, { name: 'B', email: 'b@nucleo.local', password: 'á'.repeat(37) }, { cost: FAST_COST }),
+      (err) => err instanceof ValidationError && 'password' in err.fields,
+    );
+  });
+
   test('findByEmail is case-insensitive and returns undefined when missing', async () => {
     await createAdminUser(repo, { name: 'A', email: 'a@nucleo.local', password: '12345678' }, { cost: FAST_COST });
     assert.equal(repo.findByEmail('A@Nucleo.Local').name, 'A');

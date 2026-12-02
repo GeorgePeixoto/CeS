@@ -54,6 +54,7 @@ export function integer({ min = -Infinity, max = Infinity } = {}) {
     const text = String(value).trim();
     if (!/^-?\d+$/.test(text)) throw new FieldError('Informe um número inteiro.');
     const number = Number(text);
+    if (!Number.isSafeInteger(number)) throw new FieldError('Número grande demais.');
     if (number < min) throw new FieldError(`O valor mínimo é ${min}.`);
     if (number > max) throw new FieldError(`O valor máximo é ${max}.`);
     return number;

@@ -19,9 +19,10 @@ const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public')
  * Express "trust proxy" value (see parseTrustProxy in lib/config.js).
  */
 export function createApp({
-  db, dbPath = ':memory:', sessionSecret, trustProxy = false, logger = console,
+  db, dbPath, sessionSecret, trustProxy = false, logger = console,
 } = {}) {
   assertSessionSecret(sessionSecret); // fail before touching the database
+  if (!db && !dbPath) throw new Error('createApp precisa de dbPath (ou de db aberto); use ":memory:" só em testes.');
   const database = db ?? openDatabase(dbPath);
   migrateDatabase(database);
 
