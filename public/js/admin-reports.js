@@ -75,6 +75,11 @@ function renderCharts() {
 
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue(name).trim();
+  // Charts follow the site palette and fonts (terracota, anil, caatinga; ink outlines like a print).
+  Chart.defaults.font.family = color('--font');
+  Chart.defaults.color = color('--color-muted');
+  Chart.defaults.borderColor = color('--color-track');
+  const ink = color('--color-ink');
   const horizontal = narrow.matches; // decision P: horizontal bars on phones
   const valueAxis = horizontal ? 'x' : 'y';
   const labels = rows.map((r) => shortLabel(r.title));
@@ -90,8 +95,8 @@ function renderCharts() {
     data: {
       labels,
       datasets: [
-        { label: 'Inscritos ativos', data: rows.map((r) => r.enrolled), backgroundColor: color('--color-primary') },
-        { label: 'Vagas', data: rows.map((r) => r.capacity), backgroundColor: color('--color-border') },
+        { label: 'Inscritos ativos', data: rows.map((r) => r.enrolled), backgroundColor: color('--color-primary'), borderColor: ink, borderWidth: 1 },
+        { label: 'Vagas', data: rows.map((r) => r.capacity), backgroundColor: color('--color-anil'), borderColor: ink, borderWidth: 1 },
       ],
     },
     options: { ...base, scales: { [valueAxis]: { beginAtZero: true, ticks: { precision: 0 } } } },
@@ -100,7 +105,7 @@ function renderCharts() {
     type: 'bar',
     data: {
       labels,
-      datasets: [{ label: 'Frequência (%)', data: rows.map((r) => r.attendanceRate), backgroundColor: color('--color-accent') }],
+      datasets: [{ label: 'Frequência (%)', data: rows.map((r) => r.attendanceRate), backgroundColor: color('--color-caatinga'), borderColor: ink, borderWidth: 1 }],
     },
     options: {
       ...base,
