@@ -1,7 +1,8 @@
 import express from 'express';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openDatabase } from './db/connection.js';
+import { openDatabase, checkDatabase } from './db/connection.js';
+import { HttpError } from './lib/errors.js';
 import { migrateDatabase } from './db/migrate.js';
 import { securityHeaders, apiNotFound, errorHandler } from './lib/http.js';
 import { assertSessionSecret, sessionMiddleware } from './modules/admin-auth/middleware.js';
@@ -38,7 +39,15 @@ export function createApp({
   app.use(express.json({ limit: '50kb' }));
   app.use('/api', sessionMiddleware(sessionSecret, sessionStore));
 
-  app.get('/api/health', (req, res) => res.json({ data: { status: 'ok' } }));
+  app.get('/api/health', (req, res) => {
+    try {
+      checkDatabase(database);
+    } catch (err) {
+      logger.error(err); // the cause stays in the log; the response has no SQLite details
+      throw new HttpError(503, 'DB_UNAVAILABLE', 'Banco de dados indisponível.');
+    }
+    res.json({ data: { status: 'ok' } });
+  });
   app.use(adminAuthRoutes({ db: database })); // must come before other /api/admin routes
 
   app.use('/api', apiNotFound);

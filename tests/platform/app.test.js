@@ -21,6 +21,22 @@ describe('createApp', () => {
     assert.deepEqual(res.body, { data: { status: 'ok' } });
   });
 
+  test('GET /api/health → 503 DB_UNAVAILABLE when the database fails, logging the cause', async () => {
+    const logged = [];
+    const broken = await startTestApp({ logger: { ...silentLogger, error: (err) => logged.push(err) } });
+    try {
+      broken.db.close();
+      const res = await broken.client().get('/api/health');
+
+      assert.equal(res.status, 503);
+      assert.deepEqual(res.body, { error: { code: 'DB_UNAVAILABLE', message: 'Banco de dados indisponível.' } });
+      assert.equal(logged.length, 1, 'the real error must be logged');
+      assert.doesNotMatch(res.text, /sqlite|database is not open/i);
+    } finally {
+      await broken.close();
+    }
+  });
+
   test('unknown API route → 404 NOT_FOUND as JSON', async () => {
     const res = await ctx.client().get('/api/nao-existe');
     assert.equal(res.status, 404);

@@ -13,6 +13,11 @@ export function openDatabase(dbPath) {
   return db;
 }
 
+/** Throws if the database cannot be read (closed, locked past busy_timeout, corrupted). */
+export function checkDatabase(db) {
+  db.prepare('SELECT 1 FROM schema_migrations LIMIT 1').get(); // reads the file, unlike a bare SELECT 1
+}
+
 /**
  * Runs `fn` inside BEGIN IMMEDIATE (takes the write lock up front, so read-then-write
  * checks like seat counting are atomic). Nested calls join the outer transaction.
