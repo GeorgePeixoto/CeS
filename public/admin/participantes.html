@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Participantes — Área da equipe</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth="pending">
+  <header id="admin-header"></header>
+
+  <main class="container">
+    <h1>Participantes</h1>
+    <p class="muted">Dados cadastrais e histórico de inscrições. Só a equipe corrige dados; o formulário público nunca altera um cadastro existente.</p>
+    <div id="participants-alert" class="alert" role="alert"></div>
+
+    <section id="detail-panel" class="panel hidden" aria-labelledby="detail-title">
+      <div class="result-header">
+        <h2 id="detail-title">Ficha do participante</h2>
+        <button id="detail-close" class="btn btn-secondary btn-small" type="button">Fechar ficha</button>
+      </div>
+      <form id="participant-form" class="form form-gap" novalidate>
+        <input type="hidden" name="id">
+        <div class="field">
+          <label for="part-name">Nome completo *</label>
+          <input id="part-name" name="name" type="text" maxlength="120" autocomplete="off" required>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="part-phone">Telefone / WhatsApp *</label>
+            <input id="part-phone" name="phone" type="tel" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="part-birth-date">Data de nascimento *</label>
+            <input id="part-birth-date" name="birthDate" type="date" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="part-email">E-mail</label>
+          <input id="part-email" name="email" type="email" autocomplete="off">
+        </div>
+        <div id="part-guardian" class="panel panel-soft hidden">
+          <h3>Dados do responsável</h3>
+          <div class="form-row cols-2">
+            <div class="field">
+              <label for="part-guardian-name">Nome do responsável *</label>
+              <input id="part-guardian-name" name="guardianName" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="part-guardian-phone">Telefone do responsável *</label>
+              <input id="part-guardian-phone" name="guardianPhone" type="tel" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="part-save" class="btn" type="submit">Salvar alterações</button>
+        </div>
+      </form>
+      <h3>Histórico de inscrições</h3>
+      <div id="participant-history"></div>
+    </section>
+
+    <form id="search-form" class="toolbar" role="search" aria-label="Buscar participantes">
+      <div class="field">
+        <label for="search-q">Buscar por nome ou telefone</label>
+        <input id="search-q" name="q" type="search" maxlength="100" placeholder="Ex.: Maria ou 99999" autocomplete="off">
+      </div>
+      <button id="search-clear" class="btn btn-secondary" type="button">Limpar</button>
+    </form>
+
+    <div id="participants-table-wrap" class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nome</th><th class="num">Idade</th><th>Telefone</th><th>Responsável</th><th class="num">Inscrições ativas</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="participants-tbody"></tbody>
+      </table>
+    </div>
+    <p id="participants-empty" class="panel empty-state hidden">Nenhum participante encontrado.</p>
+  </main>
+
+  <script type="module" src="/js/admin-participants.js"></script>
+</body>
+</html>

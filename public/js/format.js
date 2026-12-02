@@ -49,6 +49,32 @@ export function formatSeats(seatsAvailable, capacity) {
   return `${seatsAvailable} vagas disponíveis (de ${capacity})`;
 }
 
+const fortalezaDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+/**
+ * Age today in Fortaleza (same rule as the server), or null for an empty or invalid date.
+ * Only used to show or hide the guardian fields; the server decides.
+ */
+export function ageToday(birthDate) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate ?? '')) return null;
+  const [by, bm, bd] = birthDate.split('-').map(Number);
+  const [y, m, d] = fortalezaDate.format(new Date()).split('-').map(Number);
+  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
+}
+
+export const isMinor = (birthDate) => {
+  const age = ageToday(birthDate);
+  return age !== null && age >= 0 && age < 18;
+};
+
+export const ENROLLMENT_STATUS_BADGES = {
+  pending: '<span class="badge badge-warning">Pendente</span>',
+  confirmed: '<span class="badge badge-success">Confirmada</span>',
+  cancelled: '<span class="badge badge-danger">Cancelada</span>',
+};
+
 /** '88999991234' → '(88) 99999-1234'; 10 digits → '(88) 3511-1234'. */
 export function formatPhone(digits) {
   const clean = String(digits ?? '').replace(/\D/g, '');

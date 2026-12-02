@@ -59,7 +59,7 @@ Um evento de um dia só usa `start_date = end_date` e um único horário.
 | `GET /api/activities/:id` | detalhe com horários, instrutor (nome e bio) e `seatsAvailable` |
 
 Cada item traz: `id, title, type, category, instructor{name}, location, startDate, endDate, schedules[], capacity, seatsAvailable, soldOut`.
-`seatsAvailable = capacity − inscrições não canceladas`. Até o módulo `enrollments` existir, `seatsAvailable = capacity`. A contagem fica num único método do repositório, que o `enrollments` reutiliza.
+`seatsAvailable = capacity − inscrições não canceladas`. A contagem fica num único lugar do repositório de `activities` (uma consulta agrupada para as listas e `countActiveEnrollments` para uma atividade), que o `enrollments` reutiliza dentro da transação da pré-inscrição.
 
 **Admin** (`requireAdmin`):
 | Rota | Descrição |

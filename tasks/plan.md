@@ -51,10 +51,10 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 - [ ] **Checkpoint 3**
 
 ### Phase 4: `enrollments`
-- [ ] T15: Pré-inscrição pública com bloqueio de vagas (alto risco, TDD)
-- [ ] T16: Formulário de inscrição + consulta por protocolo
-- [ ] T17: API do admin: inscrições e participantes
-- [ ] T18: Páginas do admin: inscrições e participantes
+- [x] T15: Pré-inscrição pública com bloqueio de vagas (alto risco, TDD)
+- [x] T16: Formulário de inscrição + consulta por protocolo
+- [x] T17: API do admin: inscrições e participantes
+- [x] T18: Páginas do admin: inscrições e participantes
 - [ ] **Checkpoint 4: P0 completo**
 
 ### Phase 5: `attendance`

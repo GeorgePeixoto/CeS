@@ -140,13 +140,16 @@ export function createActivityRepository(db) {
     a.startDate, a.endDate, a.capacity, a.minAge,
   ];
 
-  /**
-   * Seats taken per activity: enrollments that are not cancelled. This is the only place
-   * the rule lives. Empty until the enrollments module (Etapa 2/T15) creates its table;
-   * then it becomes a single GROUP BY query, so lists stay free of N+1.
-   */
-  const activeEnrollmentsByActivity = () => new Map();
-  const countActiveEnrollments = (id) => activeEnrollmentsByActivity().get(id) ?? 0;
+  // Seats taken: enrollments that are not cancelled. This is the only place the rule lives
+  // (the enrollments module calls countActiveEnrollments inside its transaction). Lists use
+  // one GROUP BY query for every activity, so they stay free of N+1.
+  const SEAT_TAKEN = "status <> 'cancelled'";
+  const countAll = db.prepare(
+    `SELECT activity_id, COUNT(*) AS taken FROM enrollments WHERE ${SEAT_TAKEN} GROUP BY activity_id`,
+  );
+  const countOne = db.prepare(`SELECT COUNT(*) AS taken FROM enrollments WHERE activity_id = ? AND ${SEAT_TAKEN}`);
+  const activeEnrollmentsByActivity = () => new Map(countAll.all().map((r) => [r.activity_id, r.taken]));
+  const countActiveEnrollments = (id) => countOne.get(id).taken;
 
   /** Rows + schedules (one query) + enrollment counts (one query): no per-row queries. */
   const assemble = (rows, scheduleRows, build) => {

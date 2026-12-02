@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Inscrições — Área da equipe</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth="pending">
+  <header id="admin-header"></header>
+
+  <main class="container">
+    <h1>Inscrições</h1>
+    <p class="muted">Confirme pré-inscrições, cancele desistências (a vaga volta na hora) ou registre uma inscrição presencial.</p>
+    <div id="enrollments-alert" class="alert" role="alert"></div>
+
+    <details id="walkin-panel" class="panel">
+      <summary>+ Inscrição presencial (já confirmada)</summary>
+      <form id="walkin-form" class="form form-gap" novalidate>
+        <div class="field">
+          <label for="walkin-activity">Atividade publicada *</label>
+          <select id="walkin-activity" name="activityId" required>
+            <option value="">Selecione uma atividade</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="walkin-name">Nome completo do participante *</label>
+          <input id="walkin-name" name="name" type="text" maxlength="120" autocomplete="off" required>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="walkin-phone">Telefone / WhatsApp *</label>
+            <input id="walkin-phone" name="phone" type="tel" placeholder="(88) 99999-1234" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="walkin-birth-date">Data de nascimento *</label>
+            <input id="walkin-birth-date" name="birthDate" type="date" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="walkin-email">E-mail (opcional)</label>
+          <input id="walkin-email" name="email" type="email" autocomplete="off">
+        </div>
+        <div id="walkin-guardian" class="panel panel-soft hidden">
+          <h3>Dados do responsável</h3>
+          <div class="form-row cols-2">
+            <div class="field">
+              <label for="walkin-guardian-name">Nome do responsável *</label>
+              <input id="walkin-guardian-name" name="guardianName" type="text" maxlength="120" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="walkin-guardian-phone">Telefone do responsável *</label>
+              <input id="walkin-guardian-phone" name="guardianPhone" type="tel" autocomplete="off">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="checkbox">
+            <input id="walkin-consent" name="consent" type="checkbox" required>
+            <span>A pessoa (ou o responsável, se for menor de idade) autorizou o uso dos dados para a organização das atividades.</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="walkin-submit" class="btn" type="submit">Registrar inscrição</button>
+        </div>
+      </form>
+    </details>
+
+    <form id="filter-form" class="toolbar" role="search" aria-label="Filtrar inscrições">
+      <div class="field">
+        <label for="filter-activity">Atividade</label>
+        <select id="filter-activity" name="activity">
+          <option value="">Todas as atividades</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-status">Situação</label>
+        <select id="filter-status" name="status">
+          <option value="">Todas</option>
+          <option value="pending">Pendentes</option>
+          <option value="confirmed">Confirmadas</option>
+          <option value="cancelled">Canceladas</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-q">Buscar</label>
+        <input id="filter-q" name="q" type="search" maxlength="100" placeholder="Nome, telefone ou NMJ-…" autocomplete="off">
+      </div>
+      <button id="filter-clear" class="btn btn-secondary" type="button">Limpar</button>
+    </form>
+
+    <p id="enrollments-count" class="muted" aria-live="polite"></p>
+    <div id="enrollments-table-wrap" class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Protocolo</th><th>Participante</th><th>Atividade</th><th>Situação</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="enrollments-tbody"></tbody>
+      </table>
+    </div>
+    <p id="enrollments-empty" class="panel empty-state hidden">Nenhuma inscrição encontrada.</p>
+  </main>
+
+  <script type="module" src="/js/admin-enrollments.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consultar inscrição — Núcleo Marcus Jussier</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">Núcleo Marcus Jussier<small>Arte, Educação e Cultura · Juazeiro do Norte</small></a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="/">Programação</a>
+        <a href="/consulta.html" aria-current="page">Consultar inscrição</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Consultar inscrição</h1>
+    <p class="muted">Informe o protocolo recebido e o telefone usado na pré-inscrição.</p>
+    <div id="lookup-alert" class="alert" role="alert"></div>
+
+    <section class="panel narrow">
+      <form id="lookup-form" class="form" novalidate>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="lookup-protocol">Protocolo *</label>
+            <input id="lookup-protocol" class="uppercase" name="protocol" type="text" maxlength="10"
+              placeholder="Ex.: NMJ-7KQ4XP" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="lookup-phone">Telefone da inscrição *</label>
+            <input id="lookup-phone" name="phone" type="tel" placeholder="(88) 99999-1234" autocomplete="tel" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="lookup-submit" class="btn" type="submit">Consultar</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="lookup-result" class="panel narrow hidden" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Núcleo de Arte, Educação e Cultura Marcus Jussier · Juazeiro do Norte – CE</div>
+  </footer>
+
+  <script type="module" src="/js/lookup.js"></script>
+</body>
+</html>

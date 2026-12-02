@@ -262,3 +262,21 @@ body[data-auth='pending'] main { visibility: hidden; } /* until the session chec
 .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; }
 .chip button.link { font-size: 0.8rem; text-decoration: underline; color: var(--color-primary-dark); }
+
+/* Enrollment form, lookup and admin enrollments/participants */
+.bare-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 12px; }
+.panel-soft { background: var(--color-bg); margin: 4px 0; }
+.panel-soft h3 { margin-top: 0; }
+.panel-soft p { margin: 0 0 8px; }
+.protocol-box { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.protocol-code { font-size: 1.75rem; letter-spacing: 0.06em; word-break: break-all; }
+.narrow { max-width: 560px; }
+.uppercase { text-transform: uppercase; }
+.result-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.result-header h2 { margin: 0; }
+.form-gap { margin-top: 16px; }
+.nowrap { white-space: nowrap; }
+details > summary { cursor: pointer; font-weight: 700; }
+.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.history li { border-bottom: 1px solid var(--color-border); padding-bottom: 8px; }
+.form + h3 { margin-top: 24px; }

@@ -180,8 +180,8 @@
 ### T15: Pré-inscrição pública com bloqueio de vagas (alto risco, TDD)
 **Descrição:** migração 005, geração de protocolo, reaproveitamento de participante (nome normalizado + telefone), validação (menor de idade → responsável obrigatório; consentimento; `min_age`; `ACTIVITY_ENDED`) e `POST /api/activities/:id/enrollments` dentro de `transaction()`. Atualizar `countActiveEnrollments` para contar de verdade.
 **Aceite:**
-- [ ] Critérios 1–6 do SPEC-enrollments, incluindo o teste de 10 pedidos simultâneos para 3 vagas
-- [ ] `BELOW_MIN_AGE` quando a idade (em Fortaleza, na data de hoje) é menor que `min_age`
+- [x] Critérios 1–6 do SPEC-enrollments, incluindo o teste de 10 pedidos simultâneos para 3 vagas
+- [x] `BELOW_MIN_AGE` quando a idade (em Fortaleza, na data de hoje) é menor que `min_age`
 **Verificar:** `npm test -- tests/enrollments`
 **Depende de:** Checkpoint 3
 **Arquivos:** `src/db/migrations/005_enrollments.sql`, `src/modules/enrollments/repository.js`, `src/modules/enrollments/service.js`, `src/modules/enrollments/routes.js`, `tests/enrollments/public.test.js`
@@ -190,8 +190,8 @@
 ### T16: Formulário de inscrição + consulta por protocolo
 **Descrição:** `GET /api/enrollments/lookup`, formulário em `atividade.html` (campos do responsável aparecem conforme a data de nascimento, aviso de LGPD, aceite), tela de sucesso com o protocolo e `consulta.html`.
 **Aceite:**
-- [ ] Critério 7 do SPEC-enrollments (teste)
-- [ ] Manual: inscrever-se, anotar o protocolo e consultá-lo; atividade esgotada desabilita o formulário
+- [x] Critério 7 do SPEC-enrollments (teste)
+- [x] Manual: inscrever-se, anotar o protocolo e consultá-lo; atividade esgotada desabilita o formulário
 **Verificar:** `npm test -- tests/enrollments`; manual
 **Depende de:** T15, T12
 **Arquivos:** `src/modules/enrollments/routes.js`, `public/atividade.html`, `public/js/enroll.js`, `public/consulta.html`, `public/js/lookup.js`
@@ -200,8 +200,8 @@
 ### T17: API do admin: inscrições e participantes
 **Descrição:** listar com filtros, mudar status (transições válidas), inscrição presencial (já `confirmed`) e listar, ver e editar participantes.
 **Aceite:**
-- [ ] Critérios 4 (recadastro depois de cancelar), 8 e 9 do SPEC-enrollments
-- [ ] Transição inválida (por exemplo, cancelada → confirmada) → 409
+- [x] Critérios 4 (recadastro depois de cancelar), 8 e 9 do SPEC-enrollments
+- [x] Transição inválida (por exemplo, cancelada → confirmada) → 409
 **Verificar:** `npm test -- tests/enrollments`
 **Depende de:** T15
 **Arquivos:** `src/modules/enrollments/service.js`, `src/modules/enrollments/routes.js`, `src/modules/enrollments/repository.js`, `tests/enrollments/admin.test.js`
@@ -210,8 +210,8 @@
 ### T18: Páginas do admin: inscrições e participantes
 **Descrição:** `admin/inscricoes.html` (filtros, Confirmar e Cancelar com confirmação, inscrição presencial) e `admin/participantes.html` (busca, detalhe com histórico, edição).
 **Aceite:**
-- [ ] Cancelar pela tela faz a vaga voltar no catálogo
-- [ ] Toda ação destrutiva pede confirmação
+- [x] Cancelar pela tela faz a vaga voltar no catálogo
+- [x] Toda ação destrutiva pede confirmação
 **Verificar:** manual
 **Depende de:** T17, T8
 **Arquivos:** `public/admin/inscricoes.html`, `public/admin/participantes.html`, `public/js/admin-enrollments.js`, `public/js/admin-participants.js`

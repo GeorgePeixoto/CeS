@@ -35,9 +35,12 @@ CREATE TABLE enrollments (
 );
 CREATE UNIQUE INDEX uq_active_enrollment
   ON enrollments(activity_id, participant_id) WHERE status <> 'cancelled';
+CREATE INDEX enrollments_participant ON enrollments(participant_id);          -- histórico do participante
+CREATE INDEX enrollments_activity_status ON enrollments(activity_id, status); -- filtros do admin (inclui canceladas)
 ```
-- **Participante reaproveitado:** procura por `phone` + `name` normalizado (sem acento, minúsculo, espaços colapsados). Se encontrar, reaproveita; senão, cria. Assim, irmãos com o mesmo telefone continuam sendo pessoas diferentes.
-- **Protocolo:** `NMJ-` + 6 caracteres aleatórios de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (`crypto.randomInt`). Em caso de colisão, gera outro.
+- **Participante reaproveitado:** procura por `phone` + `name` normalizado (sem acento, minúsculo, espaços colapsados) + `birth_date` igual. Se encontrar, reaproveita **sem alterar nada no cadastro**; senão, cria. Assim, irmãos com o mesmo telefone continuam sendo pessoas diferentes, e quem só sabe o nome e o telefone de alguém não consegue trocar o e-mail ou o responsável dessa pessoa. Corrigir dados é tarefa da equipe (`PUT /api/admin/participants/:id`).
+- **Dados validados:** `name` de 3 a 120 caracteres; `birthDate` não pode estar no futuro nem passar de 120 anos; a idade é calculada na data de hoje em `America/Fortaleza`. Para maiores de 18 anos, `guardianName` e `guardianPhone` são descartados (gravados como `null`).
+- **Protocolo:** `NMJ-` + 6 caracteres aleatórios de `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (`crypto.randomInt`). Em caso de colisão, gera outro (até 5 tentativas, dentro da transação).
 - **Vaga ocupada:** qualquer inscrição com `status <> 'cancelled'`.
 
 ## Interface
@@ -52,12 +55,16 @@ CREATE UNIQUE INDEX uq_active_enrollment
 
 **Concorrência:** a contagem de vagas e o INSERT acontecem dentro de `transaction()` com `BEGIN IMMEDIATE`, então dois pedidos simultâneos pela última vaga nunca são aceitos juntos.
 
+**Limite de tentativas** (em memória, janela de 15 minutos; acima do limite → 429 `TOO_MANY_ATTEMPTS`):
+- Consulta: 10 consultas **erradas** por telefone e 30 por IP. Uma consulta que acerta não conta.
+- Pré-inscrição pública: 30 pedidos por IP, **contando os que dão certo** (senão inscrições válidas em massa nunca seriam barradas). A inscrição presencial do admin não tem esse limite.
+
 **Admin** (`requireAdmin`):
 | Rota | Descrição |
 |---|---|
 | `GET /api/admin/enrollments?activity=&status=&q=` | lista com participante (nome, telefone, idade, responsável) |
 | `POST /api/admin/enrollments/:id/status` `{ status }` | `pending → confirmed`, `pending/confirmed → cancelled`; não reabre uma cancelada (para isso, faz-se nova inscrição) |
-| `POST /api/admin/activities/:id/enrollments` | a equipe inscreve alguém presencialmente; mesmas regras, já como `confirmed` |
+| `POST /api/admin/activities/:id/enrollments` | a equipe inscreve alguém presencialmente; mesmas regras (inclusive `consent: true`, marcado pela equipe quando a pessoa ou o responsável autoriza), já como `confirmed` |
 | `GET /api/admin/participants?q=`, `GET /api/admin/participants/:id` | participante com histórico de inscrições |
 | `PUT /api/admin/participants/:id` | corrigir dados cadastrais |
 

@@ -125,6 +125,18 @@ describe('app.locals.close', () => {
     assert.equal(db.isOpen, true);
     db.close();
   });
+
+  test('also stops the enrollment limiters (lookup and public enrollment)', () => {
+    const app = createApp({ dbPath: ':memory:', sessionSecret: 'x', logger: silentLogger });
+    const stopped = [];
+    for (const name of ['lookupLimiter', 'enrollLimiter']) {
+      const target = app.locals[name];
+      const original = target.stop;
+      target.stop = () => { stopped.push(name); original(); };
+    }
+    app.locals.close();
+    assert.deepEqual(stopped.sort(), ['enrollLimiter', 'lookupLimiter']);
+  });
 });
 
 describe('errorHandler', () => {

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { ConflictError, UnauthorizedError, TooManyRequestsError } from '../../lib/errors.js';
 import { validate, requiredString, FieldError } from '../../lib/validation.js';
+import { createAttemptLimiter } from '../../lib/rate-limit.js';
 
 export const DEFAULT_BCRYPT_COST = 12;
 
@@ -51,61 +52,11 @@ const loginPassword = () => (value) => {
 };
 
 /**
- * In-memory login attempt counter (resets on restart). Two buckets per attempt:
- * e-mail+IP (`max`) and IP alone (`ipMax`, against password spraying). `tryAcquire`
- * counts the attempt up front, so concurrent requests cannot all slip past the check
- * while bcrypt runs; `release` gives it back when the login succeeds. Expired entries
- * are swept every `sweepMs`, and the map never holds more than `maxEntries`.
+ * Login attempts: 5 per e-mail+IP and 20 per IP in 15 minutes (the counter itself lives
+ * in lib/rate-limit.js; a successful login releases its attempt).
  */
-export function createLoginLimiter({
-  max = 5, ipMax = 20, windowMs = 15 * 60_000, maxEntries = 10_000, sweepMs = 60_000, now = Date.now,
-} = {}) {
-  const buckets = new Map(); // bucket -> { count, firstAt }; insertion order = oldest first
-
-  const current = (bucket) => {
-    const entry = buckets.get(bucket);
-    if (entry && now() - entry.firstAt > windowMs) {
-      buckets.delete(bucket);
-      return undefined;
-    }
-    return entry;
-  };
-
-  const sweep = () => {
-    for (const bucket of buckets.keys()) current(bucket);
-  };
-
-  const add = (bucket) => {
-    const entry = current(bucket);
-    if (entry) { entry.count += 1; return; }
-    if (buckets.size >= maxEntries) sweep();
-    while (buckets.size >= maxEntries) buckets.delete(buckets.keys().next().value);
-    buckets.set(bucket, { count: 1, firstAt: now() });
-  };
-
-  const timer = setInterval(sweep, sweepMs);
-  timer.unref();
-
-  return {
-    /** Counts an attempt for the key and IP. Returns false (and counts nothing) if either is over its limit. */
-    tryAcquire(key, ip) {
-      const keyBucket = `key:${key}`;
-      const ipBucket = `ip:${ip}`;
-      if ((current(keyBucket)?.count ?? 0) >= max || (current(ipBucket)?.count ?? 0) >= ipMax) return false;
-      add(keyBucket);
-      add(ipBucket);
-      return true;
-    },
-    /** After a successful login: clears the key and returns the attempt to the IP. */
-    release(key, ip) {
-      buckets.delete(`key:${key}`);
-      const entry = current(`ip:${ip}`);
-      if (entry && --entry.count <= 0) buckets.delete(`ip:${ip}`);
-    },
-    sweep,
-    get size() { return buckets.size; },
-    stop: () => clearInterval(timer),
-  };
+export function createLoginLimiter(options = {}) {
+  return createAttemptLimiter({ max: 5, ipMax: 20, ...options });
 }
 
 // Compared against when the e-mail does not exist, so both failure paths cost the same

@@ -1,5 +1,6 @@
-// Detalhe da atividade (/atividade.html?id=). The enrollment form arrives with Etapa 2 (T16).
+// Detalhe da atividade (/atividade.html?id=) + pre-enrollment form (enroll.js).
 import { api, escapeHtml, showAlert } from './api.js';
+import { setupEnrollForm } from './enroll.js';
 import {
   WEEKDAYS, formatActivityType, formatDateRange, formatSchedules, formatSeats,
 } from './format.js';
@@ -51,6 +52,10 @@ if (!id) {
     const activity = await api(`/api/activities/${encodeURIComponent(id)}`);
     document.title = `${activity.title} — Núcleo Marcus Jussier`;
     render(activity);
+    // After an enrollment (or a NO_SEATS answer) the seat count on the page is refreshed.
+    setupEnrollForm(activity, () => {
+      api(`/api/activities/${encodeURIComponent(id)}`).then(render, (err) => showAlert(alertEl, err.message));
+    });
   } catch (err) {
     showAlert(alertEl, err.status === 404 ? 'Atividade não encontrada ou indisponível.' : err.message);
   }

@@ -21,6 +21,79 @@
     <p><a href="/">&larr; Voltar para a programação</a></p>
     <div id="alert" class="alert" role="alert"></div>
     <article id="activity-detail" class="panel hidden" aria-live="polite"></article>
+
+    <section id="enroll-section" class="panel hidden" aria-labelledby="enroll-heading">
+      <h2 id="enroll-heading">Pré-inscrição</h2>
+      <p id="enroll-soldout" class="alert alert-info hidden">As vagas desta atividade estão esgotadas no momento.</p>
+      <div id="enroll-alert" class="alert" role="alert"></div>
+
+      <form id="enroll-form" class="form" novalidate>
+        <fieldset id="enroll-fieldset" class="bare-fieldset">
+          <div class="field">
+            <label for="enroll-name">Nome completo do participante *</label>
+            <input id="enroll-name" name="name" type="text" maxlength="120" autocomplete="name" required>
+          </div>
+          <div class="form-row cols-2">
+            <div class="field">
+              <label for="enroll-phone">Telefone / WhatsApp *</label>
+              <input id="enroll-phone" name="phone" type="tel" placeholder="(88) 99999-1234" autocomplete="tel" required>
+            </div>
+            <div class="field">
+              <label for="enroll-birth-date">Data de nascimento *</label>
+              <input id="enroll-birth-date" name="birthDate" type="date" autocomplete="bday" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="enroll-email">E-mail (opcional)</label>
+            <input id="enroll-email" name="email" type="email" placeholder="voce@exemplo.com" autocomplete="email">
+          </div>
+
+          <div id="guardian-fields" class="panel panel-soft hidden">
+            <h3>Dados do responsável</h3>
+            <p class="muted small">Como o participante tem menos de 18 anos, informe o responsável legal.</p>
+            <div class="form-row cols-2">
+              <div class="field">
+                <label for="enroll-guardian-name">Nome do responsável *</label>
+                <input id="enroll-guardian-name" name="guardianName" type="text" maxlength="120">
+              </div>
+              <div class="field">
+                <label for="enroll-guardian-phone">Telefone do responsável *</label>
+                <input id="enroll-guardian-phone" name="guardianPhone" type="tel" placeholder="(88) 99999-1234">
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel-soft">
+            <p class="small"><strong>Seus dados (LGPD):</strong> usamos nome, telefone, data de nascimento e, se for menor de idade,
+              os dados do responsável apenas para organizar as turmas e falar com você sobre esta atividade.
+              Não pedimos CPF, endereço nem foto.</p>
+            <div class="field">
+              <label class="checkbox">
+                <input id="enroll-consent" name="consent" type="checkbox" required>
+                <span id="enroll-consent-label">Concordo com o uso dos meus dados para a organização das atividades do Núcleo.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="enroll-submit" class="btn" type="submit">Confirmar pré-inscrição</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <div id="enroll-success" class="hidden" aria-live="polite">
+        <p class="alert alert-success">Pré-inscrição feita! Guarde o número do protocolo para acompanhar a sua vaga.</p>
+        <div class="panel panel-soft protocol-box">
+          <span class="muted small">Seu protocolo</span>
+          <strong id="enroll-protocol" class="protocol-code"></strong>
+          <span class="muted small">Situação: <strong>aguardando confirmação da equipe</strong></span>
+        </div>
+        <div class="form-actions">
+          <a id="enroll-lookup-link" class="btn" href="/consulta.html">Consultar minha inscrição</a>
+          <a class="btn btn-secondary" href="/">Voltar para a programação</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

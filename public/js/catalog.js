@@ -44,7 +44,7 @@ function renderCard(activity) {
         <li><strong>Vagas:</strong> ${escapeHtml(formatSeats(activity.seatsAvailable, activity.capacity))}</li>
       </ul>
       <div class="actions">
-        <a class="btn${activity.soldOut ? ' btn-secondary' : ''}" href="/atividade.html?id=${encodeURIComponent(activity.id)}">Ver detalhes</a>
+        <a class="btn${activity.soldOut ? ' btn-secondary' : ''}" href="/atividade.html?id=${encodeURIComponent(activity.id)}">${activity.soldOut ? 'Ver detalhes' : 'Ver detalhes e inscrever-se'}</a>
       </div>
     </article>`;
 }

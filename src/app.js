@@ -11,16 +11,20 @@ import { SqliteSessionStore } from './modules/admin-auth/session-store.js';
 import { adminAuthRoutes } from './modules/admin-auth/routes.js';
 import { createLoginLimiter } from './modules/admin-auth/service.js';
 import { activitiesRoutes } from './modules/activities/routes.js';
+import { enrollmentsRoutes } from './modules/enrollments/routes.js';
+import { LOOKUP_LIMITS, ENROLL_LIMITS } from './modules/enrollments/service.js';
+import { createAttemptLimiter } from './lib/rate-limit.js';
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
 /**
  * Builds the Express app. Pass `db` to reuse an open connection, or `dbPath`
  * (':memory:' in tests). Migrations are applied on startup. `trustProxy` is the
- * Express "trust proxy" value (see parseTrustProxy in lib/config.js).
+ * Express "trust proxy" value (see parseTrustProxy in lib/config.js). `limits` overrides
+ * the enrollment limiters ({ lookup, enroll }), e.g. in tests.
  */
 export function createApp({
-  db, dbPath, sessionSecret, trustProxy = false, logger = console,
+  db, dbPath, sessionSecret, trustProxy = false, logger = console, limits = {},
 } = {}) {
   assertSessionSecret(sessionSecret); // fail before touching the database
   if (!db && !dbPath) throw new Error('createApp precisa de dbPath (ou de db aberto); use ":memory:" só em testes.');
@@ -32,6 +36,8 @@ export function createApp({
     onError: (err) => logger.error(err),
   });
   const loginLimiter = createLoginLimiter();
+  const lookupLimiter = createAttemptLimiter({ ...LOOKUP_LIMITS, ...limits.lookup });
+  const enrollLimiter = createAttemptLimiter({ ...ENROLL_LIMITS, ...limits.enroll });
 
   const app = express();
   app.disable('x-powered-by');
@@ -39,9 +45,13 @@ export function createApp({
   app.locals.db = database;
   app.locals.sessionStore = sessionStore;
   app.locals.loginLimiter = loginLimiter;
+  app.locals.lookupLimiter = lookupLimiter;
+  app.locals.enrollLimiter = enrollLimiter;
   /** Stops the periodic timers and closes the database, unless the caller passed it in. */
   app.locals.close = () => {
     loginLimiter.stop();
+    lookupLimiter.stop();
+    enrollLimiter.stop();
     sessionStore.stop();
     if (!db && database.isOpen) database.close();
   };
@@ -61,6 +71,7 @@ export function createApp({
   });
   app.use(adminAuthRoutes({ db: database, limiter: loginLimiter })); // must come before other /api/admin routes
   app.use(activitiesRoutes({ db: database }));
+  app.use(enrollmentsRoutes({ db: database, lookupLimiter, enrollLimiter }));
 
   app.use('/api', apiNotFound);
   app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
