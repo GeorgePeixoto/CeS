@@ -229,3 +229,36 @@ body[data-auth='pending'] main { visibility: hidden; } /* until the session chec
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+
+/* Catalog, activity detail and admin forms (no inline styles: the CSP only allows this file) */
+.panel > h2:first-child { margin-top: 0; }
+.section-gap { margin-top: 32px; }
+.small { font-size: 0.85rem; }
+.prewrap { white-space: pre-line; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.detail-meta { display: grid; gap: 6px; margin: 16px 0; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.field-label { font-weight: 600; font-size: 0.925rem; }
+
+.schedules-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.schedules-list { display: grid; gap: 8px; margin-top: 8px; }
+.schedule-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas: 'day day' 'start end' 'remove remove';
+  gap: 8px;
+  align-items: start;
+}
+.schedule-row > * { min-width: 0; }
+.schedule-weekday { grid-area: day; }
+.schedule-start { grid-area: start; }
+.schedule-end { grid-area: end; }
+.schedule-row [data-remove-schedule] { grid-area: remove; justify-self: end; min-height: 40px; }
+.schedules-list .schedule-row + .schedule-row { border-top: 1px solid var(--color-border); padding-top: 8px; }
+@media (min-width: 640px) {
+  .schedule-row { grid-template-columns: 1.4fr 1fr 1fr auto; grid-template-areas: 'day start end remove'; }
+}
+
+.chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; }
+.chip button.link { font-size: 0.8rem; text-decoration: underline; color: var(--color-primary-dark); }

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Atividades — Área da equipe</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth="pending">
+  <header id="admin-header"></header>
+
+  <main class="container">
+    <h1>Atividades</h1>
+    <p class="muted">Oficinas, cursos e eventos. Toda atividade nasce como rascunho e só aparece na programação depois de publicada.</p>
+    <div id="activities-alert" class="alert" role="alert"></div>
+
+    <section class="panel" aria-labelledby="activity-form-title">
+      <h2 id="activity-form-title">Nova atividade</h2>
+      <form id="activity-form" class="form" novalidate>
+        <input type="hidden" name="id">
+        <div class="field">
+          <label for="activity-title">Título *</label>
+          <input id="activity-title" name="title" type="text" maxlength="120" required>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="activity-type">Tipo *</label>
+            <select id="activity-type" name="type" required>
+              <option value="workshop">Oficina</option>
+              <option value="course">Curso</option>
+              <option value="event">Evento</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="activity-category">Categoria *</label>
+            <select id="activity-category" name="categoryId" required>
+              <option value="">Selecione uma categoria</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="activity-instructor">Instrutor(a)</label>
+            <select id="activity-instructor" name="instructorId">
+              <option value="">Sem instrutor definido</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="activity-location">Local</label>
+            <input id="activity-location" name="location" type="text" maxlength="200" placeholder="Ex.: Sala 1, Auditório">
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="activity-start-date">Data de início *</label>
+            <input id="activity-start-date" name="startDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="activity-end-date">Data de término *</label>
+            <input id="activity-end-date" name="endDate" type="date" required>
+            <span class="hint">Para um evento de um dia só, repita a data de início.</span>
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="activity-capacity">Vagas *</label>
+            <input id="activity-capacity" name="capacity" type="number" min="1" max="500" required>
+          </div>
+          <div class="field">
+            <label for="activity-min-age">Idade mínima</label>
+            <input id="activity-min-age" name="minAge" type="number" min="0" max="120" placeholder="Livre">
+          </div>
+        </div>
+        <div class="field">
+          <label for="activity-description">Descrição</label>
+          <textarea id="activity-description" name="description" maxlength="2000" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <div class="schedules-header">
+            <span class="field-label" id="schedules-label">Horários semanais *</span>
+            <button id="add-schedule" class="btn btn-secondary btn-small" type="button">+ Adicionar horário</button>
+          </div>
+          <input type="hidden" name="schedules">
+          <div id="schedules-list" class="schedules-list" role="group" aria-labelledby="schedules-label"></div>
+        </div>
+        <div class="form-actions">
+          <button id="activity-submit" class="btn" type="submit">Salvar rascunho</button>
+          <button id="activity-cancel-edit" class="btn btn-secondary hidden" type="button">Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <h2>Atividades cadastradas</h2>
+    <div id="activities-table-wrap" class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Atividade</th><th>Período e horários</th><th>Vagas livres</th><th>Situação</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="activities-tbody"></tbody>
+      </table>
+    </div>
+    <p id="activities-empty" class="panel empty-state hidden">Nenhuma atividade cadastrada.</p>
+
+    <section class="panel section-gap" aria-labelledby="categories-title">
+      <h2 id="categories-title">Categorias</h2>
+      <p class="muted">Adicione ou renomeie as categorias usadas nas atividades.</p>
+      <div id="categories-alert" class="alert" role="alert"></div>
+      <form id="category-form" class="toolbar" novalidate>
+        <input type="hidden" name="id">
+        <div class="field">
+          <label for="category-name">Nome da categoria *</label>
+          <input id="category-name" name="name" type="text" maxlength="60" placeholder="Ex.: Música, Teatro, Dança" required>
+        </div>
+        <div class="form-actions">
+          <button id="category-submit" class="btn" type="submit">Adicionar</button>
+          <button id="category-cancel-edit" class="btn btn-secondary hidden" type="button">Cancelar</button>
+        </div>
+      </form>
+      <div id="categories-list" class="chip-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/admin-activities.js"></script>
+</body>
+</html>

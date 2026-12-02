@@ -1,0 +1,99 @@
+// Programação (/): public catalog with search and filters, no page reload.
+import { api, escapeHtml, showAlert } from './api.js';
+import { formatActivityType, formatDateRange, formatSchedules, formatSeats } from './format.js';
+
+const alertEl = document.getElementById('alert');
+const filterForm = document.getElementById('filter-form');
+const qInput = document.getElementById('filter-q');
+const categorySelect = document.getElementById('filter-category');
+const typeSelect = document.getElementById('filter-type');
+const countEl = document.getElementById('results-count');
+const gridEl = document.getElementById('activities');
+const emptyEl = document.getElementById('empty-state');
+
+let debounceTimer = null;
+let latestRequest = 0; // ignores answers that arrive after a newer search
+
+async function loadCategories() {
+  const categories = await api('/api/categories');
+  for (const category of categories) categorySelect.add(new Option(category.name, String(category.id)));
+}
+
+function renderCard(activity) {
+  const seatsBadge = activity.soldOut
+    ? '<span class="badge badge-danger">Esgotado</span>'
+    : '<span class="badge badge-success">Vagas abertas</span>';
+  const optional = [
+    activity.instructor && `<li><strong>Instrutor(a):</strong> ${escapeHtml(activity.instructor.name)}</li>`,
+    activity.location && `<li><strong>Local:</strong> ${escapeHtml(activity.location)}</li>`,
+    activity.minAge !== null && `<li><strong>Idade mínima:</strong> ${escapeHtml(activity.minAge)} anos</li>`,
+  ].filter(Boolean).join('');
+
+  return `
+    <article class="card">
+      <div class="badges">
+        <span class="badge badge-primary">${escapeHtml(activity.category.name)}</span>
+        <span class="badge">${escapeHtml(formatActivityType(activity.type))}</span>
+        ${seatsBadge}
+      </div>
+      <h3>${escapeHtml(activity.title)}</h3>
+      <ul class="meta">
+        <li><strong>Data:</strong> ${escapeHtml(formatDateRange(activity.startDate, activity.endDate))}</li>
+        <li><strong>Horário:</strong> ${escapeHtml(formatSchedules(activity.schedules))}</li>
+        ${optional}
+        <li><strong>Vagas:</strong> ${escapeHtml(formatSeats(activity.seatsAvailable, activity.capacity))}</li>
+      </ul>
+      <div class="actions">
+        <a class="btn${activity.soldOut ? ' btn-secondary' : ''}" href="/atividade.html?id=${encodeURIComponent(activity.id)}">Ver detalhes</a>
+      </div>
+    </article>`;
+}
+
+function render(activities) {
+  emptyEl.classList.toggle('hidden', activities.length > 0);
+  countEl.textContent = activities.length === 0 ? ''
+    : `${activities.length} ${activities.length === 1 ? 'atividade encontrada' : 'atividades encontradas'}`;
+  gridEl.innerHTML = activities.map(renderCard).join('');
+}
+
+async function loadActivities() {
+  const request = ++latestRequest;
+  const params = new URLSearchParams();
+  for (const [key, value] of [['q', qInput.value.trim()], ['category', categorySelect.value], ['type', typeSelect.value]]) {
+    if (value) params.set(key, value);
+  }
+  try {
+    const activities = await api(`/api/activities${params.size ? `?${params}` : ''}`);
+    if (request !== latestRequest) return;
+    showAlert(alertEl, '');
+    render(activities);
+  } catch (err) {
+    if (request !== latestRequest) return;
+    render([]);
+    emptyEl.classList.add('hidden');
+    showAlert(alertEl, err.message);
+  }
+}
+
+filterForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  clearTimeout(debounceTimer);
+  loadActivities();
+});
+qInput.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(loadActivities, 250);
+});
+categorySelect.addEventListener('change', loadActivities);
+typeSelect.addEventListener('change', loadActivities);
+document.getElementById('clear-filters').addEventListener('click', () => {
+  filterForm.reset();
+  loadActivities();
+});
+
+try {
+  await loadCategories();
+} catch (err) {
+  showAlert(alertEl, err.message);
+}
+await loadActivities();

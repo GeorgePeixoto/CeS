@@ -44,9 +44,9 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 ### Phase 3: `activities`
 - [x] T9: Categorias e instrutores (migração + API do admin)
 - [x] T10: Atividades no admin (CRUD, horários, status)
-- [ ] T11: API do catálogo público (busca, filtros, vagas)
-- [ ] T12: Páginas públicas: catálogo e detalhe
-- [ ] T13: Páginas do admin: atividades e instrutores
+- [x] T11: API do catálogo público (busca, filtros, vagas)
+- [x] T12: Páginas públicas: catálogo e detalhe
+- [x] T13: Páginas do admin: atividades e instrutores
 - [ ] T14: Script de seed
 - [ ] **Checkpoint 3**
 

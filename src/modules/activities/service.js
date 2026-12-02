@@ -3,8 +3,9 @@
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors.js';
 import {
   validate, requiredString, optionalString, optionalPhoneBR, optionalEmail, boolean, oneOf,
+  optional, optionalInteger,
 } from '../../lib/validation.js';
-import { parseActivityInput } from './validation.js';
+import { parseActivityInput, ACTIVITY_TYPES } from './validation.js';
 
 const SQLITE_CONSTRAINT_UNIQUE = 2067;
 const collator = new Intl.Collator('pt-BR');
@@ -162,4 +163,31 @@ export function changeActivityStatus(repos, id, body) {
   }
   repos.activities.setStatus(id, status);
   return repos.activities.findById(id);
+}
+
+// ---- Public catalog (only published activities; see toPublicActivity in the repository).
+
+/** Query string filters. Blank means "no filter"; repeated keys or bad values → 400 with fields. */
+const catalogQuerySchema = {
+  q: optionalString({ max: 100 }),
+  category: optionalInteger({ min: 1 }),
+  type: optional(oneOf(ACTIVITY_TYPES)),
+};
+
+const fold = (text) => (text ?? '').toLocaleLowerCase('pt-BR');
+
+/** Search `q` in title and description, case-insensitive (pt-BR); ordered by start date. */
+export function listPublicActivities(activities, query) {
+  const { q, category, type } = validate(query, catalogQuerySchema);
+  const items = activities.listPublished({ categoryId: category, type });
+  if (!q) return items;
+  const term = fold(q);
+  return items.filter((a) => fold(a.title).includes(term) || fold(a.description).includes(term));
+}
+
+/** Draft, cancelled or unknown → 404, so a draft's existence is never revealed. */
+export function getPublicActivity(activities, id) {
+  const activity = activities.findPublished(id);
+  if (!activity) throw new NotFoundError('Atividade não encontrada.');
+  return activity;
 }

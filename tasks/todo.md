@@ -133,7 +133,7 @@
 ### T11: API do catálogo público
 **Descrição:** `GET /api/activities` (q, category, type; só `published`; ordenado por data) e `GET /api/activities/:id` com `seatsAvailable` e `soldOut`, sem os contatos do instrutor.
 **Aceite:**
-- [ ] Critérios 2, 3 e 4 do SPEC-activities
+- [x] Critérios 2, 3 e 4 do SPEC-activities
 **Verificar:** `npm test -- tests/activities`
 **Depende de:** T10
 **Arquivos:** `src/modules/activities/repository.js`, `src/modules/activities/routes.js`, `tests/activities/catalog-public.test.js`
@@ -142,8 +142,8 @@
 ### T12: Páginas públicas: catálogo e detalhe
 **Descrição:** `index.html` com cards (data, horários por extenso como "Ter e Qui, 14h–16h", instrutor, vagas, selo Esgotado), busca e filtro por categoria e tipo. `atividade.html?id=` com o detalhe (o formulário entra no T16).
 **Aceite:**
-- [ ] Critério 7 do SPEC-activities
-- [ ] Busca e filtro funcionam sem recarregar a página; lista vazia mostra a mensagem "Nenhuma atividade encontrada"
+- [x] Critério 7 do SPEC-activities
+- [x] Busca e filtro funcionam sem recarregar a página; lista vazia mostra a mensagem "Nenhuma atividade encontrada"
 **Verificar:** manual (com o seed do T14 ou dados criados no T13)
 **Depende de:** T11
 **Arquivos:** `public/index.html`, `public/atividade.html`, `public/js/catalog.js`, `public/js/activity.js`, `public/js/format.js`
@@ -152,8 +152,8 @@
 ### T13: Páginas do admin: atividades e instrutores
 **Descrição:** `admin/atividades.html` (lista com status + formulário com horários dinâmicos + botões Publicar e Cancelar com confirmação) e `admin/instrutores.html` (lista + formulário + ativar/desativar). Categorias geridas num bloco simples dentro da página de atividades.
 **Aceite:**
-- [ ] Criar uma atividade pela tela, publicá-la e vê-la no catálogo
-- [ ] Erros de validação aparecem ao lado dos campos (`fields`)
+- [x] Criar uma atividade pela tela, publicá-la e vê-la no catálogo
+- [x] Erros de validação aparecem ao lado dos campos (`fields`)
 **Verificar:** manual
 **Depende de:** T10, T8
 **Arquivos:** `public/admin/atividades.html`, `public/admin/instrutores.html`, `public/js/admin-activities.js`, `public/js/admin-instructors.js`

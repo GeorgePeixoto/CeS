@@ -8,6 +8,7 @@ import {
   parseId, listCategories, createCategory, updateCategory,
   listInstructors, getInstructor, createInstructor, updateInstructor,
   listActivities, getActivity, createActivity, updateActivity, changeActivityStatus,
+  listPublicActivities, getPublicActivity,
 } from './service.js';
 
 export function activitiesRoutes({ db }) {
@@ -17,6 +18,12 @@ export function activitiesRoutes({ db }) {
   const router = Router();
 
   router.get('/api/categories', (req, res) => res.json({ data: listCategories(categories) }));
+  router.get('/api/activities', (req, res) => {
+    res.json({ data: listPublicActivities(repos.activities, req.query) });
+  });
+  router.get('/api/activities/:id', (req, res) => {
+    res.json({ data: getPublicActivity(repos.activities, parseId(req.params.id)) });
+  });
 
   router.get('/api/admin/categories', (req, res) => res.json({ data: listCategories(categories) }));
   router.post('/api/admin/categories', (req, res) => {

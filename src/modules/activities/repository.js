@@ -45,14 +45,17 @@ export function createInstructorRepository(db) {
   };
 }
 
-const ACTIVITY_SELECT = `SELECT a.*, c.name AS category_name, i.name AS instructor_name
+const ACTIVITY_SELECT = `SELECT a.*, c.name AS category_name, i.name AS instructor_name,
+    i.bio AS instructor_bio
   FROM activities a
   JOIN categories c ON c.id = a.category_id
   LEFT JOIN instructors i ON i.id = a.instructor_id`;
 
 const toSchedule = (row) => ({ weekday: row.weekday, startTime: row.start_time, endTime: row.end_time });
 
-const toActivity = (row, schedules) => row && {
+const seatsLeft = (row, enrolled) => Math.max(0, row.capacity - enrolled);
+
+const toActivity = (row, schedules, enrolled) => row && {
   id: row.id,
   title: row.title,
   description: row.description,
@@ -68,7 +71,36 @@ const toActivity = (row, schedules) => row && {
   createdAt: row.created_at,
   updatedAt: row.updated_at,
   schedules,
+  seatsAvailable: seatsLeft(row, enrolled),
 };
+
+/**
+ * Public shape (SPEC-activities): explicit whitelist, so instructor contacts, status and
+ * timestamps never leave the server. The instructor's bio only goes in the detail.
+ */
+export function toPublicActivity(row, schedules, enrolled, { withBio = false } = {}) {
+  const seatsAvailable = seatsLeft(row, enrolled);
+  let instructor = null;
+  if (row.instructor_id !== null) {
+    instructor = withBio ? { name: row.instructor_name, bio: row.instructor_bio } : { name: row.instructor_name };
+  }
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    type: row.type,
+    category: { id: row.category_id, name: row.category_name },
+    instructor,
+    location: row.location,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    schedules,
+    capacity: row.capacity,
+    minAge: row.min_age,
+    seatsAvailable,
+    soldOut: seatsAvailable === 0,
+  };
+}
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
@@ -82,6 +114,15 @@ export function createActivityRepository(db) {
   const schedulesOf = db.prepare(
     'SELECT * FROM activity_schedules WHERE activity_id = ? ORDER BY weekday, start_time',
   );
+  // Public catalog: ?1 = category id or null, ?2 = type or null (null means "no filter").
+  const published = db.prepare(`${ACTIVITY_SELECT}
+    WHERE a.status = 'published' AND (?1 IS NULL OR a.category_id = ?1) AND (?2 IS NULL OR a.type = ?2)
+    ORDER BY a.start_date, a.id`);
+  const publishedById = db.prepare(`${ACTIVITY_SELECT} WHERE a.id = ? AND a.status = 'published'`);
+  const publishedSchedules = db.prepare(`SELECT s.* FROM activity_schedules s
+    JOIN activities a ON a.id = s.activity_id
+    WHERE a.status = 'published'
+    ORDER BY s.activity_id, s.weekday, s.start_time`);
   const insert = db.prepare(`INSERT INTO activities
     (title, description, type, category_id, instructor_id, location, start_date, end_date, capacity, min_age)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`);
@@ -99,15 +140,36 @@ export function createActivityRepository(db) {
     a.startDate, a.endDate, a.capacity, a.minAge,
   ];
 
+  /**
+   * Seats taken per activity: enrollments that are not cancelled. This is the only place
+   * the rule lives. Empty until the enrollments module (Etapa 2/T15) creates its table;
+   * then it becomes a single GROUP BY query, so lists stay free of N+1.
+   */
+  const activeEnrollmentsByActivity = () => new Map();
+  const countActiveEnrollments = (id) => activeEnrollmentsByActivity().get(id) ?? 0;
+
+  /** Rows + schedules (one query) + enrollment counts (one query): no per-row queries. */
+  const assemble = (rows, scheduleRows, build) => {
+    const grouped = Map.groupBy(scheduleRows, (row) => row.activity_id);
+    const enrolled = activeEnrollmentsByActivity();
+    return rows.map((row) => build(row, (grouped.get(row.id) ?? []).map(toSchedule), enrolled.get(row.id) ?? 0));
+  };
+
   return {
     transaction: (fn) => transaction(db, fn),
-    list: () => {
-      const grouped = Map.groupBy(allSchedules.all(), (row) => row.activity_id);
-      return all.all().map((row) => toActivity(row, (grouped.get(row.id) ?? []).map(toSchedule)));
-    },
+    list: () => assemble(all.all(), allSchedules.all(), toActivity),
     findById: (id) => {
       const row = byId.get(id);
-      return row && toActivity(row, schedulesOf.all(id).map(toSchedule));
+      return row && toActivity(row, schedulesOf.all(id).map(toSchedule), countActiveEnrollments(id));
+    },
+    listPublished: ({ categoryId = null, type = null } = {}) => assemble(
+      published.all(categoryId, type), publishedSchedules.all(), toPublicActivity,
+    ),
+    findPublished: (id) => {
+      const row = publishedById.get(id);
+      return row && toPublicActivity(
+        row, schedulesOf.all(id).map(toSchedule), countActiveEnrollments(id), { withBio: true },
+      );
     },
     insert: (activity) => insert.get(...columns(activity)).id,
     update: (id, activity) => { replace.run(...columns(activity), id); },
@@ -116,7 +178,6 @@ export function createActivityRepository(db) {
     insertSchedule: (id, { weekday, startTime, endTime }) => {
       addSchedule.run(id, weekday, startTime, endTime);
     },
-    /** Seats taken (enrollments not cancelled). 0 until the enrollments module (T15) adds its table. */
-    countActiveEnrollments: () => 0,
+    countActiveEnrollments,
   };
 }

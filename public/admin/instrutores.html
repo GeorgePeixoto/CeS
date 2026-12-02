@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Instrutores — Área da equipe</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth="pending">
+  <header id="admin-header"></header>
+
+  <main class="container">
+    <h1>Instrutores</h1>
+    <p class="muted">Cadastre os arte-educadores. Telefone e e-mail são de uso interno; o público vê só o nome e a minibiografia.</p>
+    <div id="instructors-alert" class="alert" role="alert"></div>
+
+    <section class="panel" aria-labelledby="instructor-form-title">
+      <h2 id="instructor-form-title">Novo instrutor</h2>
+      <form id="instructor-form" class="form" novalidate>
+        <input type="hidden" name="id">
+        <div class="field">
+          <label for="instructor-name">Nome completo *</label>
+          <input id="instructor-name" name="name" type="text" maxlength="120" autocomplete="off" required>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="instructor-phone">Telefone (WhatsApp)</label>
+            <input id="instructor-phone" name="phone" type="tel" placeholder="(88) 99999-1234" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="instructor-email">E-mail</label>
+            <input id="instructor-email" name="email" type="email" placeholder="instrutor@exemplo.com" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="instructor-bio">Minibiografia (aparece na programação)</label>
+          <textarea id="instructor-bio" name="bio" maxlength="1000" rows="3"></textarea>
+        </div>
+        <div id="active-field" class="field hidden">
+          <label class="checkbox">
+            <input id="instructor-active" name="active" type="checkbox">
+            <span>Ativo (pode ser escolhido em novas atividades)</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="instructor-submit" class="btn" type="submit">Salvar instrutor</button>
+          <button id="instructor-cancel-edit" class="btn btn-secondary hidden" type="button">Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <h2>Instrutores cadastrados</h2>
+    <div id="instructors-table-wrap" class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nome</th><th>Contato (interno)</th><th>Situação</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="instructors-tbody"></tbody>
+      </table>
+    </div>
+    <p id="instructors-empty" class="panel empty-state hidden">Nenhum instrutor cadastrado.</p>
+  </main>
+
+  <script type="module" src="/js/admin-instructors.js"></script>
+</body>
+</html>

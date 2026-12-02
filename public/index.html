@@ -21,13 +21,40 @@
     <h1>Programação</h1>
     <p class="muted">Oficinas, cursos e eventos abertos à comunidade.</p>
     <div id="alert" class="alert" role="alert"></div>
-    <div id="activities" class="grid" aria-live="polite">
-      <p class="empty-state">Em breve, a programação aparecerá aqui.</p>
-    </div>
+
+    <form id="filter-form" class="toolbar" role="search" aria-label="Filtrar atividades">
+      <div class="field">
+        <label for="filter-q">Buscar</label>
+        <input id="filter-q" name="q" type="search" maxlength="100" autocomplete="off"
+          placeholder="Ex.: violão, teatro, dança…">
+      </div>
+      <div class="field">
+        <label for="filter-category">Categoria</label>
+        <select id="filter-category" name="category">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-type">Tipo</label>
+        <select id="filter-type" name="type">
+          <option value="">Todos os tipos</option>
+          <option value="workshop">Oficina</option>
+          <option value="course">Curso</option>
+          <option value="event">Evento</option>
+        </select>
+      </div>
+      <button id="clear-filters" class="btn btn-secondary" type="button">Limpar</button>
+    </form>
+
+    <p id="results-count" class="muted" aria-live="polite"></p>
+    <div id="activities" class="grid"></div>
+    <p id="empty-state" class="panel empty-state hidden">Nenhuma atividade encontrada.</p>
   </main>
 
   <footer class="site-footer">
     <div class="container">Núcleo de Arte, Educação e Cultura Marcus Jussier · Juazeiro do Norte – CE</div>
   </footer>
+
+  <script type="module" src="/js/catalog.js"></script>
 </body>
 </html>
