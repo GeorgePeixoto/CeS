@@ -1,16 +1,12 @@
 import { createApp } from './app.js';
-import { parseTrustProxy } from './lib/config.js';
-
-const port = Number(process.env.PORT) || 3000;
-const dbPath = process.env.DB_PATH || 'data/nucleo.db';
+import { loadConfig } from './lib/config.js';
 
 let app;
+let port;
 try {
-  app = createApp({
-    dbPath,
-    sessionSecret: process.env.SESSION_SECRET,
-    trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
-  });
+  const config = loadConfig(process.env);
+  port = config.port;
+  app = createApp({ dbPath: config.dbPath, sessionSecret: config.sessionSecret, trustProxy: config.trustProxy });
 } catch (err) {
   console.error(`Não foi possível iniciar: ${err.message}`);
   process.exit(1);
