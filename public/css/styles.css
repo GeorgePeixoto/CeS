@@ -813,3 +813,149 @@ body[data-auth] .stat-grid .stat {
 .stat-label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; }
 .stat-value { font-family: var(--font-display); font-weight: 400; font-size: 2.3rem; color: var(--color-ink); }
 .chart-grid h2 { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; }
+
+/* ===== Home: "Varal de Cordel" (cordel-line.js moves the cards via transform only) ===== */
+.cordel-line { margin: 0 0 28px; --cordel-ratio: 1.36; }
+@media (max-width: 639.98px) { .cordel-line { --cordel-ratio: 1.6; } }   /* narrower cards need more height */
+.cordel-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.cordel-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; }
+.cordel-stage {
+  position: relative;
+  height: calc(var(--cordel-cw, 220px) * var(--cordel-ratio) + 92px);
+  overflow: hidden;
+  touch-action: pan-y;           /* horizontal drag here, vertical page scroll still works */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.cordel-stage.is-dragging { cursor: grabbing; }
+.cordel-stage:focus-visible { outline: 3px solid var(--color-anil); outline-offset: 4px; }
+.cordel-string { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+.cordel-track { position: absolute; inset: 0; }
+
+.cordel-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cordel-cw, 220px);
+  height: calc(var(--cordel-cw, 220px) * var(--cordel-ratio));
+  padding-top: 12px;
+  transform-origin: 50% 0;      /* swings from the peg */
+  will-change: transform;
+}
+.cordel-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 12px 14px 14px;
+  background: #fbfaf7;
+  border: 2px solid var(--color-ink);
+  border-top: 10px solid var(--cat, var(--color-ink));
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+.cordel-card:not(.is-active) { cursor: pointer; }
+.cordel-card:not(.is-active) .cordel-card-body { filter: saturate(0.5); opacity: 0.9; }
+.cordel-card-body > * { flex-shrink: 0; }   /* the title is clamped, never squeezed out */
+.cordel-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cordel-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.cordel-card-type { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.cordel-seats { margin: 0; font-weight: 700; font-size: 0.9rem; color: var(--color-success); }
+.cordel-card .card-stamp { font-size: 1rem; align-self: flex-start; margin: 2px 0 0 4px; }
+.cordel-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--color-primary);
+  color: #ffffff;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cordel-link:hover { color: #ffffff; background: var(--color-primary-dark); }
+.cordel-card:not(.is-active) .cordel-link { visibility: hidden; }   /* only the card in focus can be followed */
+
+/* Wooden clothes peg on the line */
+.cordel-peg {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  z-index: 2;
+  width: 14px;
+  height: 32px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #8a5d33, #c89b68 45%, #a87a4a);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 3px;
+}
+.cordel-peg::after {               /* metal spring */
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: -4px;
+  right: -4px;
+  height: 5px;
+  background: #6f6a64;
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+}
+
+/* Caption, counter and buttons under the line */
+.cordel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 14px;
+  border-top: 3px double var(--color-ink);
+}
+.cordel-caption { flex: 1 1 260px; min-width: 0; }
+.cordel-caption-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; line-height: 1.2; }
+.cordel-caption-text { margin: 4px 0 6px; color: var(--color-muted); }
+.cordel-caption-link { font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; }
+.cordel-caption.is-changing { animation: caption-in 0.4s ease; }
+@keyframes caption-in { from { opacity: 0; transform: translateY(8px); } }
+.cordel-controls { display: flex; align-items: center; gap: 10px; }
+.cordel-counter { margin: 0 6px 0 0; font-family: var(--font-display); font-size: 1.15rem; white-space: nowrap; }
+.cordel-counter-current { color: var(--color-primary-dark); }
+.cordel-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  cursor: pointer;
+}
+.cordel-btn:hover { background: var(--color-ink); color: var(--color-bg); }
+.cordel-btn:focus-visible { outline: 3px solid var(--color-anil); outline-offset: 2px; }
+.cordel-icon-play, .cordel-pause.is-paused .cordel-icon-pause { display: none; }
+.cordel-pause.is-paused .cordel-icon-play { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cordel-pause { display: none; }            /* no autoplay with reduced motion */
+  .cordel-caption.is-changing { animation: none; }
+  .cordel-card-body { transition: none; }
+}

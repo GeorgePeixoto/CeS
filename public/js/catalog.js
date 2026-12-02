@@ -1,5 +1,6 @@
 // Programação (/): public catalog with search and filters, no page reload.
 import { api, escapeHtml, showAlert } from './api.js';
+import { mountCordelLine, pickVaralItems } from './cordel-line.js';
 import {
   categoryClass, dateBlock, enrollmentState, formatActivityType, formatDateRange, formatSchedules, formatSeats,
   occupancyMeter,
@@ -112,9 +113,16 @@ document.getElementById('clear-filters').addEventListener('click', () => {
   loadActivities();
 });
 
+// "No varal": up to 6 featured activities, always from the unfiltered list (hidden with fewer than 2).
+async function loadCordelLine() {
+  const items = pickVaralItems(await api('/api/activities'));
+  if (items.length) mountCordelLine(document.getElementById('cordel-line'), items);
+}
+
 try {
   await loadCategories();
 } catch (err) {
   showAlert(alertEl, err.message);
 }
+loadCordelLine().catch((err) => showAlert(alertEl, err.message));
 await loadActivities();
