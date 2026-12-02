@@ -5,7 +5,7 @@ import {
 } from '../../src/lib/errors.js';
 import {
   validate, requiredString, optionalString, integer, optionalInteger, isoDate, optionalIsoDate,
-  time, phoneBR, optionalPhoneBR, optionalEmail, oneOf, mustBeTrue,
+  time, phoneBR, optionalPhoneBR, optionalEmail, oneOf, mustBeTrue, boolean,
 } from '../../src/lib/validation.js';
 import { todayInFortaleza, ageOn, isValidIsoDate, weekdayOf } from '../../src/lib/dates.js';
 
@@ -104,6 +104,14 @@ describe('validators', () => {
     assert.equal(mustBeTrue()(true), true);
     assert.throws(() => mustBeTrue()('true'));
     assert.throws(() => mustBeTrue()(false));
+  });
+
+  test('boolean accepts only true or false', () => {
+    assert.equal(boolean()(true), true);
+    assert.equal(boolean()(false), false);
+    for (const value of [undefined, null, '', 'true', 'false', 0, 1]) {
+      assert.throws(() => boolean()(value), String(value));
+    }
   });
 
   test('validate collects every field error at once', () => {

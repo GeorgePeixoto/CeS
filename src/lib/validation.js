@@ -119,6 +119,14 @@ export function oneOf(values) {
   };
 }
 
+/** Only the JSON booleans true/false; strings like "true" or numbers are rejected. */
+export function boolean() {
+  return (value) => {
+    if (typeof value !== 'boolean') throw new FieldError('Valor inválido (use verdadeiro ou falso).');
+    return value;
+  };
+}
+
 export function mustBeTrue(message = 'É preciso marcar esta opção.') {
   return (value) => {
     if (value !== true) throw new FieldError(message);

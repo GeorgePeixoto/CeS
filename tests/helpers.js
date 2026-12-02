@@ -1,7 +1,19 @@
 // Test helpers: boot the real app on an in-memory DB and talk to it over HTTP.
 import { createApp } from '../src/app.js';
+import { createAdminUserRepository } from '../src/modules/admin-auth/repository.js';
+import { createAdminUser } from '../src/modules/admin-auth/service.js';
 
 export const silentLogger = { error() {}, warn() {}, info() {}, log() {} };
+
+/** Creates an admin (fast bcrypt cost) and returns a client already logged in. */
+export async function loginAsAdmin(ctx, { email = 'equipe@nucleo.local', password = 'senha-forte-1' } = {}) {
+  const repo = createAdminUserRepository(ctx.db);
+  if (!repo.findByEmail(email)) await createAdminUser(repo, { name: 'Equipe', email, password }, { cost: 4 });
+  const client = ctx.client();
+  const res = await client.post('/api/admin/login', { email, password });
+  if (res.status !== 200) throw new Error(`login failed: ${res.status} ${res.text}`);
+  return client;
+}
 
 export async function startTestApp(options = {}) {
   const app = createApp({

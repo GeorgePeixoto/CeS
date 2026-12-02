@@ -112,9 +112,9 @@
 ### T9: Categorias e instrutores (migração + API do admin)
 **Descrição:** migração 004 completa (categories, instructors, activities, activity_schedules), repositório e service de categorias e instrutores e as rotas `/api/admin/categories*` e `/api/admin/instructors*`, mais o público `GET /api/categories`.
 **Aceite:**
-- [ ] Criar, editar e listar categorias e instrutores; nome de categoria duplicado → 409
-- [ ] Desativar instrutor (`active = 0`); sem DELETE
-- [ ] Sem sessão → 401
+- [x] Criar, editar e listar categorias e instrutores; nome de categoria duplicado → 409
+- [x] Desativar instrutor (`active = 0`); sem DELETE
+- [x] Sem sessão → 401
 **Verificar:** `npm test -- tests/activities`
 **Depende de:** Checkpoint 2
 **Arquivos:** `src/db/migrations/004_activities.sql`, `src/modules/activities/repository.js`, `src/modules/activities/service.js`, `src/modules/activities/routes.js`, `tests/activities/catalog-admin.test.js`

@@ -35,6 +35,9 @@ CREATE TABLE activities (
   created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE INDEX activities_category ON activities (category_id);
+CREATE INDEX activities_instructor ON activities (instructor_id);
+CREATE INDEX activities_status_start ON activities (status, start_date);  -- catálogo público
 CREATE TABLE activity_schedules (
   id          INTEGER PRIMARY KEY,
   activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
@@ -42,6 +45,7 @@ CREATE TABLE activity_schedules (
   start_time  TEXT NOT NULL,                                     -- HH:MM
   end_time    TEXT NOT NULL                                      -- > start_time
 );
+CREATE INDEX activity_schedules_activity ON activity_schedules (activity_id);
 ```
 Um evento de um dia só usa `start_date = end_date` e um único horário.
 
@@ -70,6 +74,9 @@ Não há DELETE físico de atividades nem de instrutores na v1. Atividade sai do
 **Páginas:** `public/index.html` (cards, campo de busca, filtro por categoria, selo "Esgotado"), `public/atividade.html?id=`, `public/admin/atividades.html` (lista + formulário com horários dinâmicos) e `public/admin/instrutores.html`.
 
 ## Regras de validação
+- Categoria: `name` com 2 a 60 caracteres e único sem diferenciar maiúsculas, inclusive com acento (`Música` = `MÚSICA`, mas `Musica` ≠ `Música`) → 409 `CATEGORY_NAME_TAKEN`. A checagem fica no service (`toLocaleLowerCase('pt-BR')`, porque o `NOCASE` do SQLite só cobre letras sem acento); um erro de `UNIQUE` vindo do banco também vira 409.
+- Instrutor: `name` com 3 a 120 caracteres (nomes repetidos são permitidos), `bio` até 1000, `phone` (só dígitos, 10 ou 11) e `email` opcionais. O `PUT` substitui o cadastro inteiro: `active` (booleano) é obrigatório e `bio`, `phone` ou `email` vazios ou ausentes viram `null`. Campos fora da lista são ignorados.
+- `:id` que não é inteiro positivo → 404.
 - `title` com 3 a 120 caracteres; `capacity` inteiro de 1 a 500; `end_date >= start_date`.
 - Pelo menos um horário, e cada horário com `start_time < end_time`.
 - `category_id` e `instructor_id` precisam existir; o instrutor precisa estar ativo.

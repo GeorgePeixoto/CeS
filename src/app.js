@@ -10,6 +10,7 @@ import { createSessionRepository } from './modules/admin-auth/repository.js';
 import { SqliteSessionStore } from './modules/admin-auth/session-store.js';
 import { adminAuthRoutes } from './modules/admin-auth/routes.js';
 import { createLoginLimiter } from './modules/admin-auth/service.js';
+import { activitiesRoutes } from './modules/activities/routes.js';
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -59,6 +60,7 @@ export function createApp({
     res.json({ data: { status: 'ok' } });
   });
   app.use(adminAuthRoutes({ db: database, limiter: loginLimiter })); // must come before other /api/admin routes
+  app.use(activitiesRoutes({ db: database }));
 
   app.use('/api', apiNotFound);
   app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
