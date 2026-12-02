@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Presença — Área da equipe</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-auth="pending">
+  <header id="admin-header"></header>
+
+  <main class="container">
+    <h1>Chamada</h1>
+    <p class="muted">Escolha a atividade e o encontro. Entram na lista só as inscrições confirmadas.</p>
+    <div id="attendance-alert" class="alert" role="alert"></div>
+
+    <form id="picker-form" class="toolbar" aria-label="Escolher encontro">
+      <div class="field">
+        <label for="attendance-activity">Atividade</label>
+        <select id="attendance-activity" name="activity">
+          <option value="">Selecione uma atividade</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="attendance-date">Encontro</label>
+        <select id="attendance-date" name="date" disabled>
+          <option value="">Escolha a atividade primeiro</option>
+        </select>
+      </div>
+    </form>
+
+    <p id="pending-warning" class="alert alert-info hidden" role="status"></p>
+    <p id="readonly-warning" class="alert alert-info hidden" role="status">
+      Esta atividade não está publicada (rascunho ou cancelada). A chamada fica só para consulta.
+    </p>
+
+    <section id="roll-panel" class="panel hidden" aria-labelledby="roll-title">
+      <div class="result-header">
+        <div>
+          <h2 id="roll-title">Lista de presença</h2>
+          <p id="roll-summary" class="muted small" aria-live="polite"></p>
+        </div>
+        <div class="row-actions">
+          <button id="check-all" class="btn btn-secondary btn-small" type="button">Marcar todos</button>
+          <button id="uncheck-all" class="btn btn-secondary btn-small" type="button">Desmarcar todos</button>
+        </div>
+      </div>
+      <form id="roll-form" class="form form-gap">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Participante</th><th>Protocolo</th><th>Registro</th></tr>
+            </thead>
+            <tbody id="roll-tbody"></tbody>
+          </table>
+        </div>
+        <div class="form-actions">
+          <button id="roll-save" class="btn" type="submit">Salvar chamada</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="roll-empty" class="panel empty-state hidden"></p>
+  </main>
+
+  <script type="module" src="/js/admin-attendance.js"></script>
+</body>
+</html>

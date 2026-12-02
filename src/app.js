@@ -12,6 +12,7 @@ import { adminAuthRoutes } from './modules/admin-auth/routes.js';
 import { createLoginLimiter } from './modules/admin-auth/service.js';
 import { activitiesRoutes } from './modules/activities/routes.js';
 import { enrollmentsRoutes } from './modules/enrollments/routes.js';
+import { attendanceRoutes } from './modules/attendance/routes.js';
 import { LOOKUP_LIMITS, ENROLL_LIMITS } from './modules/enrollments/service.js';
 import { createAttemptLimiter } from './lib/rate-limit.js';
 
@@ -72,6 +73,7 @@ export function createApp({
   app.use(adminAuthRoutes({ db: database, limiter: loginLimiter })); // must come before other /api/admin routes
   app.use(activitiesRoutes({ db: database }));
   app.use(enrollmentsRoutes({ db: database, lookupLimiter, enrollLimiter }));
+  app.use(attendanceRoutes({ db: database }));
 
   app.use('/api', apiNotFound);
   app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));

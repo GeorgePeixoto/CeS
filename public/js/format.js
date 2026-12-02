@@ -64,6 +64,9 @@ export function ageToday(birthDate) {
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
 
+/** Today as YYYY-MM-DD in Fortaleza (the server repeats the check). */
+export const todayFortaleza = () => fortalezaDate.format(new Date());
+
 export const isMinor = (birthDate) => {
   const age = ageToday(birthDate);
   return age !== null && age >= 0 && age < 18;

@@ -230,7 +230,7 @@
 ### T19: Datas de encontro + API de chamada
 **Descrição:** `listSessionDates(activity)` (pura, TDD), migração 006 e as rotas `sessions`, GET e PUT de `attendance` (upsert numa transação, validação de data e de inscrição).
 **Aceite:**
-- [ ] Critérios 1–6 do SPEC-attendance
+- [x] Critérios 1–6 do SPEC-attendance
 **Verificar:** `npm test -- tests/attendance`
 **Depende de:** Checkpoint 4
 **Arquivos:** `src/db/migrations/006_attendance.sql`, `src/modules/attendance/sessions.js`, `src/modules/attendance/repository.js`, `src/modules/attendance/routes.js`, `tests/attendance/attendance.test.js`
@@ -239,14 +239,14 @@
 ### T20: Página de chamada
 **Descrição:** `admin/presenca.html`: escolher a atividade e a data (o padrão é o último encontro até hoje), aviso de inscrições pendentes, checkboxes, "Marcar todos" e "Salvar chamada".
 **Aceite:**
-- [ ] Salvar, recarregar e ver os mesmos valores
+- [x] Salvar, recarregar e ver os mesmos valores
 **Verificar:** manual
 **Depende de:** T19
 **Arquivos:** `public/admin/presenca.html`, `public/js/admin-attendance.js`
 **Tamanho:** S
 
 ### Checkpoint 5
-- [ ] `npm test` verde; chamada manual ok
+- [x] `npm test` verde; chamada manual ok
 
 ---
 

@@ -58,9 +58,9 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 - [ ] **Checkpoint 4: P0 completo**
 
 ### Phase 5: `attendance`
-- [ ] T19: Datas de encontro + API de chamada
-- [ ] T20: Página de chamada
-- [ ] **Checkpoint 5**
+- [x] T19: Datas de encontro + API de chamada
+- [x] T20: Página de chamada
+- [x] **Checkpoint 5**
 
 ### Phase 6: `reports`
 - [ ] T21: API de resumo

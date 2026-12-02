@@ -28,7 +28,16 @@ CREATE TABLE attendance (
 | `GET /api/admin/activities/:id/attendance?date=` | inscritos confirmados com `present: true/false/null` (null = ainda sem registro) |
 | `PUT /api/admin/activities/:id/attendance?date=` `{ records: [{ enrollmentId, present }] }` | grava a chamada inteira numa transação (upsert); 200 com o resumo |
 
-**Validação:** `date` precisa ser uma data de encontro da atividade e não pode ser futura (400 `INVALID_SESSION_DATE`); cada `enrollmentId` precisa ser uma inscrição `confirmed` desta atividade.
+O GET de `attendance` devolve `{ date, readOnly, pendingCount, records: [{ enrollmentId, protocol, participant: { id, name }, present }] }`. A chamada não traz telefone, e-mail nem data de nascimento (coleta mínima). O PUT devolve `{ date, total, presentCount, absentCount, records }`.
+
+**Validação:**
+- `date` precisa estar no formato `YYYY-MM-DD`, ser uma data de encontro da atividade e não ser futura em Fortaleza. Qualquer outro caso (inclusive `date` repetido ou ausente) → 400 `INVALID_SESSION_DATE`.
+- `records` é uma lista com 1 a 500 itens; `[]` → 400. De cada item só se leem `enrollmentId` (inteiro ≥ 1) e `present` (exatamente `true` ou `false`); outros campos são ignorados. Erros de formato vêm em `fields` com a chave `records.N.campo`.
+- Cada `enrollmentId` precisa ser uma inscrição `confirmed` desta atividade e aparecer uma vez só; senão → 400 `INVALID_ENROLLMENT`.
+- A lista pode ser parcial: só os ids enviados são gravados; os outros continuam sem registro (`present: null`). A tela sempre envia a lista inteira.
+- A situação da atividade e as inscrições são conferidas dentro da mesma transação `BEGIN IMMEDIATE` do upsert: se um item falhar, nada é gravado.
+
+**Atividade em rascunho ou cancelada:** a chamada fica só para consulta (GET funciona e devolve `readOnly: true`); o PUT → 409 `ACTIVITY_NOT_ACTIVE`. Atividade inexistente → 404.
 
 **Página:** `public/admin/presenca.html`: escolher a atividade e a data (o padrão é o encontro mais recente até hoje), lista com checkbox, "Marcar todos" e "Salvar chamada".
 

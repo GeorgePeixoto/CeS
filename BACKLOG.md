@@ -20,5 +20,7 @@ Itens fora do escopo da v1 ou adiados. Mudanças pedidas depois da validação c
 - Logs não estruturados: `console` sem nível, sem id de requisição e sem log de acesso. Passar para JSON `{ level, time, method, path, status, err }`, sem corpo nem dados pessoais, e registrar sucesso e falha de login (id do usuário ou hash do e-mail).
 - Migrações: a lista das já aplicadas é lida fora da transação (dois processos rodando `migrate` ao mesmo tempo podem colidir) e não há checksum (editar uma migração já aplicada passa em silêncio). Reler `schema_migrations` dentro do `BEGIN IMMEDIATE` e guardar o hash de cada arquivo.
 
+- Presença × mudança de período ou dias de encontro: se a equipe muda as datas ou os dias de uma atividade depois de fazer chamadas, as presenças das datas que deixaram de ser encontro continuam gravadas (e contam nos relatórios), mas somem da lista de encontros da tela de chamada. Opções: avisar ou bloquear a edição quando há chamada registrada, ou listar também as datas com registro fora do calendário.
+
 ## Ideias para depois da validação
 _(vazio)_
