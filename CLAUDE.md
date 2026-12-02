@@ -28,7 +28,14 @@ Node 26 (ESM) · Express 5 · SQLite via `node:sqlite` (embutido) · express-ses
 - Nunca expor dados pessoais nas rotas públicas nem nos relatórios.
 
 ## Regras de trabalho
-- Novas dependências, mudança de schema fora do spec e configuração de git: **perguntar antes**.
-- Commits e pushes ficam com o usuário; só fazer commit se ele pedir.
-- Mudanças de escopo vão primeiro para o [BACKLOG.md](BACKLOG.md).
+- Ler o código envolvido e mostrar um plano curto; só editar depois da aprovação.
+- Mudar só o que foi pedido, editando apenas o trecho necessário (sem reescrever arquivos inteiros). Mudanças de escopo vão primeiro para o [BACKLOG.md](BACKLOG.md).
+- Reaproveitar funções e componentes existentes. Não esconder erros: nada de `catch` vazio nem de valores falsos.
+- Não apagar arquivos, funções, dados nem testes sem perguntar. Teste falhando: corrigir a causa, nunca adaptar ou remover o teste.
+- **Perguntar antes:** adicionar ou trocar biblioteca, mudar o schema fora do spec, mexer na configuração do git.
+- Banco com dados (`data/*.db`): fazer backup do arquivo antes de mexer. Testes usam `:memory:`; testes manuais usam um `DB_PATH` temporário.
+- Rodar `npm test` e `npm run check` antes e depois da mudança, e testar o app rodando de verdade. Se mudar a interface, conferir em 360px.
+- Mudança grande: trabalho anterior commitado e branch separada. Commits e pushes só quando o usuário pedir.
+- Errou duas vezes seguidas ou ficou em dúvida: parar e perguntar.
+- Ao terminar, explicar em português simples: lista curta de arquivos e o efeito de cada mudança.
 - Atualizar este arquivo quando comandos ou convenções mudarem.
