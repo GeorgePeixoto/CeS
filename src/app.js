@@ -9,6 +9,7 @@ import { assertSessionSecret, sessionMiddleware } from './modules/admin-auth/mid
 import { createSessionRepository } from './modules/admin-auth/repository.js';
 import { SqliteSessionStore } from './modules/admin-auth/session-store.js';
 import { adminAuthRoutes } from './modules/admin-auth/routes.js';
+import { createLoginLimiter } from './modules/admin-auth/service.js';
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -28,12 +29,20 @@ export function createApp({
     repo: createSessionRepository(database),
     onError: (err) => logger.error(err),
   });
+  const loginLimiter = createLoginLimiter();
 
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
   app.locals.db = database;
   app.locals.sessionStore = sessionStore;
+  app.locals.loginLimiter = loginLimiter;
+  /** Stops the periodic timers and closes the database, unless the caller passed it in. */
+  app.locals.close = () => {
+    loginLimiter.stop();
+    sessionStore.stop();
+    if (!db && database.isOpen) database.close();
+  };
 
   app.use(securityHeaders);
   app.use(express.json({ limit: '50kb' }));
@@ -48,7 +57,7 @@ export function createApp({
     }
     res.json({ data: { status: 'ok' } });
   });
-  app.use(adminAuthRoutes({ db: database })); // must come before other /api/admin routes
+  app.use(adminAuthRoutes({ db: database, limiter: loginLimiter })); // must come before other /api/admin routes
 
   app.use('/api', apiNotFound);
   app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));

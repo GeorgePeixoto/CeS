@@ -6,6 +6,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startTestApp, silentLogger } from '../helpers.js';
 import { errorHandler } from '../../src/lib/http.js';
+import { createApp } from '../../src/app.js';
+import { openDatabase } from '../../src/db/connection.js';
 import { ValidationError, ConflictError } from '../../src/lib/errors.js';
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
@@ -94,6 +96,34 @@ describe('createApp', () => {
     const res = await ctx.client().get('/');
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /text\/html/);
+  });
+});
+
+describe('app.locals.close', () => {
+  const spyStops = (app) => {
+    const stopped = [];
+    for (const name of ['sessionStore', 'loginLimiter']) {
+      const target = app.locals[name];
+      const original = target.stop.bind(target);
+      target.stop = () => { stopped.push(name); original(); };
+    }
+    return stopped;
+  };
+
+  test('stops the periodic timers and closes the database the app opened', () => {
+    const app = createApp({ dbPath: ':memory:', sessionSecret: 'x', logger: silentLogger });
+    const stopped = spyStops(app);
+    app.locals.close();
+    assert.deepEqual(stopped.sort(), ['loginLimiter', 'sessionStore']);
+    assert.equal(app.locals.db.isOpen, false);
+  });
+
+  test('leaves a database passed in by the caller open', () => {
+    const db = openDatabase(':memory:');
+    const app = createApp({ db, sessionSecret: 'x', logger: silentLogger });
+    app.locals.close();
+    assert.equal(db.isOpen, true);
+    db.close();
   });
 });
 
