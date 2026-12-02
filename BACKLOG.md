@@ -16,7 +16,9 @@ Itens fora do escopo da v1 ou adiados. Mudanças pedidas depois da validação c
 ## Débitos técnicos do protótipo
 - Limite de tentativas de login em memória: zera ao reiniciar e não é compartilhado entre processos (só vale com uma instância).
 - Exclusão e anonimização de dados de participantes (LGPD: direito de eliminação).
-- Sem linter nem testes E2E automatizados.
+- Sem linter nem testes E2E automatizados. Linter: ESLint como devDependency (precisa de aprovação), além do `npm run check`, que só valida sintaxe.
+- Logs não estruturados: `console` sem nível, sem id de requisição e sem log de acesso. Passar para JSON `{ level, time, method, path, status, err }`, sem corpo nem dados pessoais, e registrar sucesso e falha de login (id do usuário ou hash do e-mail).
+- Migrações: a lista das já aplicadas é lida fora da transação (dois processos rodando `migrate` ao mesmo tempo podem colidir) e não há checksum (editar uma migração já aplicada passa em silêncio). Reler `schema_migrations` dentro do `BEGIN IMMEDIATE` e guardar o hash de cada arquivo.
 
 ## Ideias para depois da validação
 _(vazio)_
