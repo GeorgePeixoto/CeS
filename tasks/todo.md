@@ -162,16 +162,16 @@
 ### T14: Script de seed
 **Descrição:** `scripts/seed.js`: 4 categorias (Música, Teatro, Dança, Artes Visuais), 4 instrutores e cerca de 8 atividades variadas (uma quase lotada, uma em rascunho, um evento de um dia, uma com `min_age`). É idempotente: não duplica se rodar de novo.
 **Aceite:**
-- [ ] `npm run db:seed` duas vezes não duplica nada
+- [x] `npm run db:seed` duas vezes não duplica nada
 **Verificar:** rodar o seed e abrir o catálogo
 **Depende de:** T10
 **Arquivos:** `scripts/seed.js`
 **Tamanho:** S
 
 ### Checkpoint 3 — Activities
-- [ ] `npm test` verde
-- [ ] Catálogo com o seed: busca, filtro e detalhe ok no celular e no desktop
-- [ ] Revisão com você
+- [x] `npm test` verde
+- [x] Catálogo com o seed: busca, filtro e detalhe ok no celular e no desktop
+- [x] Revisão com você
 
 ---
 
@@ -218,10 +218,10 @@
 **Tamanho:** M
 
 ### Checkpoint 4 — P0 completo (meta: fim do Dia 1)
-- [ ] `npm test` verde
-- [ ] De ponta a ponta: catálogo → inscrição até esgotar → consulta → admin confirma e cancela → vaga volta
-- [ ] Critérios de sucesso 1–4 e 6 do SPEC.md atendidos
-- [ ] Revisão com você + decisão sobre P1/P2
+- [x] `npm test` verde
+- [x] De ponta a ponta: catálogo → inscrição até esgotar → consulta → admin confirma e cancela → vaga volta
+- [x] Critérios de sucesso 1–4 e 6 do SPEC.md atendidos
+- [x] Revisão com você + decisão sobre P1/P2
 
 ---
 
@@ -280,7 +280,7 @@
 **Tamanho:** S
 
 ### Checkpoint 6
-- [ ] `npm test` verde; números do relatório conferidos à mão contra o seed
+- [x] `npm test` verde; números do relatório conferidos à mão contra o seed
 
 ---
 
@@ -289,12 +289,13 @@
 ### T24: Ensaio da demo e atualização da documentação
 **Descrição:** apagar o banco (**com sua confirmação**), rodar `db:migrate`, `db:seed` e `admin:create`, percorrer os critérios de sucesso do SPEC.md, escrever o roteiro da demo no CLAUDE.md (ou num README, se você quiser), atualizar o BACKLOG.md e marcar no SPEC o que foi cortado.
 **Aceite:**
-- [ ] Critérios de sucesso 1–7 do SPEC.md verificados
-- [ ] `npm run test:coverage` ≥ 80% em services e lib
+- [x] Critérios de sucesso 1–7 do SPEC.md verificados
+- [x] `npm run test:coverage` ≥ 80% em services e lib
 **Verificar:** roteiro manual completo
 **Depende de:** Checkpoint 6 (ou o último checkpoint alcançado)
 **Arquivos:** `CLAUDE.md`, `BACKLOG.md`, `SPEC.md`
 **Tamanho:** S
 
 ### Checkpoint final
-- [ ] Tudo verde, demo ensaiada, você faz o commit e o push
+- [x] Tudo verde, demo ensaiada e commit feito
+- [ ] Push para o GitHub (você)

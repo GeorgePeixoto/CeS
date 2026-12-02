@@ -22,5 +22,8 @@ Itens fora do escopo da v1 ou adiados. Mudanças pedidas depois da validação c
 
 - Presença × mudança de período ou dias de encontro: se a equipe muda as datas ou os dias de uma atividade depois de fazer chamadas, as presenças das datas que deixaram de ser encontro continuam gravadas (e contam nos relatórios), mas somem da lista de encontros da tela de chamada. Opções: avisar ou bloquear a edição quando há chamada registrada, ou listar também as datas com registro fora do calendário.
 
+- Seed de demonstração: as datas são calculadas no dia em que ele roda e, por ser estritamente idempotente, nunca são atualizadas depois. Com o tempo, as turmas "em andamento" do banco de demonstração ficam no passado; o caminho hoje é usar um banco novo (`DB_PATH` separado). Opção futura: um comando `db:seed -- --refresh` só para bancos de demonstração.
+- Relatórios em `/admin/relatorios` (sem `.html`): o Express serve a mesma página, mas a CSP que libera o Chart.js só vale para `/admin/relatorios.html`, então os gráficos caem no aviso "Gráficos indisponíveis" (cartões e tabela funcionam). O menu sempre usa o `.html`. Opção: redirecionar `/admin/relatorios` para `/admin/relatorios.html`.
+
 ## Ideias para depois da validação
 _(vazio)_

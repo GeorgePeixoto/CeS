@@ -47,15 +47,15 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 - [x] T11: API do catálogo público (busca, filtros, vagas)
 - [x] T12: Páginas públicas: catálogo e detalhe
 - [x] T13: Páginas do admin: atividades e instrutores
-- [ ] T14: Script de seed
-- [ ] **Checkpoint 3**
+- [x] T14: Script de seed
+- [x] **Checkpoint 3**
 
 ### Phase 4: `enrollments`
 - [x] T15: Pré-inscrição pública com bloqueio de vagas (alto risco, TDD)
 - [x] T16: Formulário de inscrição + consulta por protocolo
 - [x] T17: API do admin: inscrições e participantes
 - [x] T18: Páginas do admin: inscrições e participantes
-- [ ] **Checkpoint 4: P0 completo**
+- [x] **Checkpoint 4: P0 completo**
 
 ### Phase 5: `attendance`
 - [x] T19: Datas de encontro + API de chamada
@@ -66,10 +66,10 @@ Protótipo web local (Node 26 + Express 5 + SQLite embutido + HTML/CSS/JS puro),
 - [x] T21: API de resumo
 - [x] T22: Página de relatórios (cartões, tabela, filtros)
 - [x] T23: Gráficos com Chart.js
-- [ ] **Checkpoint 6**
+- [x] **Checkpoint 6**
 
 ### Phase 7: Entrega
-- [ ] T24: Ensaio da demo e atualização da documentação
+- [x] T24: Ensaio da demo e atualização da documentação
 - [ ] **Checkpoint final**
 
 ## Integração da branch `origin/feat/Projeto-completo` (aguardando aprovação)
