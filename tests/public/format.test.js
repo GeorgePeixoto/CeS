@@ -1,7 +1,7 @@
 // Display helpers of the catalog cards (public/js/format.js runs in the browser and in Node).
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryClass, dateBlock, occupancyMeter } from '../../public/js/format.js';
+import { categoryClass, dateBlock, enrollmentState, occupancyMeter } from '../../public/js/format.js';
 
 describe('categoryClass', () => {
   test('maps the four categories ignoring case, accents and extra spaces', () => {
@@ -49,5 +49,22 @@ describe('occupancyMeter', () => {
     for (const capacity of [0, -1, null, undefined, Number.NaN]) {
       assert.equal(occupancyMeter(1, capacity), null, String(capacity));
     }
+  });
+});
+
+describe('enrollmentState', () => {
+  const today = '2026-12-02';
+  test('ended when the end date is before today (same rule as the server), even if sold out', () => {
+    assert.equal(enrollmentState({ endDate: '2026-12-01', soldOut: false }, today), 'ended');
+    assert.equal(enrollmentState({ endDate: '2026-11-22', soldOut: true }, today), 'ended');
+  });
+
+  test('the last day still accepts enrollments', () => {
+    assert.equal(enrollmentState({ endDate: today, soldOut: false }, today), 'open');
+  });
+
+  test('sold out or open otherwise', () => {
+    assert.equal(enrollmentState({ endDate: '2026-12-28', soldOut: true }, today), 'sold-out');
+    assert.equal(enrollmentState({ endDate: '2027-01-06', soldOut: false }, today), 'open');
   });
 });

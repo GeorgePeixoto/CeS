@@ -1,12 +1,14 @@
 // Pre-enrollment form on /atividade.html. The guardian block follows the birth date
 // (age in Fortaleza); the server repeats every check and has the final word.
 import { api, clearFieldErrors, handleFormError, showAlert } from './api.js';
-import { isMinor } from './format.js';
+import { setupCopyButton } from './clipboard.js';
+import { enrollmentState, isMinor } from './format.js';
 
 const section = document.getElementById('enroll-section');
 const form = document.getElementById('enroll-form');
 const fieldset = document.getElementById('enroll-fieldset');
 const soldOutEl = document.getElementById('enroll-soldout');
+const endedEl = document.getElementById('enroll-ended');
 const alertEl = document.getElementById('enroll-alert');
 const guardianFields = document.getElementById('guardian-fields');
 const consentLabel = document.getElementById('enroll-consent-label');
@@ -25,8 +27,13 @@ function syncGuardian() {
 /** Shows the form for `activity`; `onEnrolled()` refreshes the seat count on the page. */
 export function setupEnrollForm(activity, onEnrolled) {
   section.classList.remove('hidden');
-  soldOutEl.classList.toggle('hidden', !activity.soldOut);
-  fieldset.disabled = activity.soldOut;
+  // The form is disabled up front for sold-out and ended activities; the server checks again on submit.
+  const state = enrollmentState(activity);
+  soldOutEl.classList.toggle('hidden', state !== 'sold-out');
+  endedEl.classList.toggle('hidden', state !== 'ended');
+  fieldset.disabled = state !== 'open';
+  setupCopyButton(document.getElementById('enroll-copy'), document.getElementById('enroll-protocol'),
+    document.getElementById('enroll-copy-status'));
 
   form.elements.birthDate.addEventListener('input', syncGuardian);
   form.addEventListener('submit', async (event) => {

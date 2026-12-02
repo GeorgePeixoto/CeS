@@ -1,7 +1,7 @@
 // Consultar inscrição (/consulta.html). The protocol may come in the URL (link from the
 // success screen); the phone is always typed, so it never ends up in URLs or history.
 import { api, escapeHtml, showAlert } from './api.js';
-import { formatActivityType, formatDateRange, formatSchedules } from './format.js';
+import { categoryClass, formatActivityType, formatDateRange, formatSchedules } from './format.js';
 
 const form = document.getElementById('lookup-form');
 const alertEl = document.getElementById('lookup-alert');
@@ -9,9 +9,9 @@ const submitBtn = document.getElementById('lookup-submit');
 const resultEl = document.getElementById('lookup-result');
 
 const STATUS = {
-  pending: ['<span class="badge badge-warning">Aguardando confirmação</span>', 'Recebemos a sua pré-inscrição. A equipe do Núcleo vai confirmar a vaga.'],
-  confirmed: ['<span class="badge badge-success">Confirmada</span>', 'Sua vaga está confirmada. Até lá!'],
-  cancelled: ['<span class="badge badge-danger">Cancelada</span>', 'Esta inscrição foi cancelada. Se ainda houver vagas, você pode fazer uma nova pré-inscrição.'],
+  pending: ['<span class="status-stamp status-pending">Aguardando confirmação</span>', 'Recebemos a sua pré-inscrição. A equipe do Núcleo vai confirmar a vaga.'],
+  confirmed: ['<span class="status-stamp status-confirmed">Confirmada</span>', 'Sua vaga está confirmada. Até lá!'],
+  cancelled: ['<span class="status-stamp status-cancelled">Cancelada</span>', 'Esta inscrição foi cancelada. Se ainda houver vagas, você pode fazer uma nova pré-inscrição.'],
 };
 
 function render(data) {
@@ -19,7 +19,7 @@ function render(data) {
   const a = data.activity;
   resultEl.innerHTML = `
     <div class="result-header">
-      <h2>Protocolo ${escapeHtml(data.protocol)}</h2>
+      <h2>Protocolo <span class="protocol-code">${escapeHtml(data.protocol)}</span></h2>
       ${badge}
     </div>
     <p class="muted">${escapeHtml(note)}</p>
@@ -30,7 +30,7 @@ function render(data) {
       <li><strong>Horários:</strong> ${escapeHtml(formatSchedules(a.schedules))}</li>
       ${a.location ? `<li><strong>Local:</strong> ${escapeHtml(a.location)}</li>` : ''}
     </ul>`;
-  resultEl.classList.remove('hidden');
+  resultEl.className = `panel narrow lookup-result ${categoryClass(a.category.name)}`;
 }
 
 form.addEventListener('submit', async (event) => {

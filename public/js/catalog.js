@@ -1,8 +1,12 @@
 // Programação (/): public catalog with search and filters, no page reload.
 import { api, escapeHtml, showAlert } from './api.js';
 import {
-  categoryClass, dateBlock, formatActivityType, formatDateRange, formatSchedules, formatSeats, occupancyMeter,
+  categoryClass, dateBlock, enrollmentState, formatActivityType, formatDateRange, formatSchedules, formatSeats,
+  occupancyMeter,
 } from './format.js';
+
+// One visible marker per state: a badge while open, a stamp (real text) when sold out or ended.
+const CARD_STAMPS = { 'sold-out': 'Esgotado', ended: 'Encerrada' };
 
 const alertEl = document.getElementById('alert');
 const filterForm = document.getElementById('filter-form');
@@ -22,9 +26,9 @@ async function loadCategories() {
 }
 
 function renderCard(activity) {
-  const seatsBadge = activity.soldOut
-    ? '<span class="badge badge-danger">Esgotado</span>'
-    : '<span class="badge badge-success">Vagas abertas</span>';
+  const state = enrollmentState(activity);
+  const seatsBadge = state === 'open' ? '<span class="badge badge-success">Vagas abertas</span>' : '';
+  const stampHtml = CARD_STAMPS[state] ? `<p class="card-stamp">${CARD_STAMPS[state]}</p>` : '';
   const optional = [
     activity.instructor && `<li><strong>Instrutor(a):</strong> ${escapeHtml(activity.instructor.name)}</li>`,
     activity.location && `<li><strong>Local:</strong> ${escapeHtml(activity.location)}</li>`,
@@ -42,7 +46,7 @@ function renderCard(activity) {
     : '';
 
   return `
-    <article class="card catalog-card ${categoryClass(activity.category.name)}${activity.soldOut ? ' is-sold-out' : ''}">
+    <article class="card catalog-card ${categoryClass(activity.category.name)} is-${state}">
       <div class="catalog-card-top">
         <div class="badges">
           <span class="badge badge-cat">${escapeHtml(activity.category.name)}</span>
@@ -52,6 +56,7 @@ function renderCard(activity) {
         ${dateHtml}
       </div>
       <h3>${escapeHtml(activity.title)}</h3>
+      ${stampHtml}
       <ul class="meta">
         <li><strong>Data:</strong> ${escapeHtml(formatDateRange(activity.startDate, activity.endDate))}</li>
         <li><strong>Horário:</strong> ${escapeHtml(formatSchedules(activity.schedules))}</li>
@@ -60,7 +65,7 @@ function renderCard(activity) {
       </ul>
       ${meterHtml}
       <div class="actions">
-        <a class="btn${activity.soldOut ? ' btn-secondary' : ''}" href="/atividade.html?id=${encodeURIComponent(activity.id)}">${activity.soldOut ? 'Ver detalhes' : 'Ver detalhes e inscrever-se'}</a>
+        <a class="btn${state === 'open' ? '' : ' btn-secondary'}" href="/atividade.html?id=${encodeURIComponent(activity.id)}">${state === 'open' ? 'Ver detalhes e inscrever-se' : 'Ver detalhes'}</a>
       </div>
     </article>`;
 }

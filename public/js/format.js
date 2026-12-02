@@ -77,6 +77,15 @@ export function occupancyMeter(seatsAvailable, capacity) {
   return { value: filled, max: capacity, low: share(0.6), high: share(0.85) };
 }
 
+/**
+ * 'ended' | 'sold-out' | 'open', to show the state before the form is filled in.
+ * Same cut as the server (ACTIVITY_ENDED when endDate < today in Fortaleza); the server still decides.
+ */
+export function enrollmentState(activity, today = todayFortaleza()) {
+  if (activity.endDate < today) return 'ended';
+  return activity.soldOut ? 'sold-out' : 'open';
+}
+
 const fortalezaDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Fortaleza', year: 'numeric', month: '2-digit', day: '2-digit',
 });

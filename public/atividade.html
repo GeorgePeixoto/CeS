@@ -20,11 +20,13 @@
   <main class="container">
     <p><a href="/">&larr; Voltar para a programação</a></p>
     <div id="alert" class="alert" role="alert"></div>
-    <article id="activity-detail" class="panel hidden" aria-live="polite"></article>
+    <div class="detail-layout">
+    <article id="activity-detail" class="panel detail-card hidden" aria-live="polite"></article>
 
-    <section id="enroll-section" class="panel hidden" aria-labelledby="enroll-heading">
+    <section id="enroll-section" class="panel enroll-panel hidden" aria-labelledby="enroll-heading">
       <h2 id="enroll-heading">Pré-inscrição</h2>
       <p id="enroll-soldout" class="alert alert-info hidden">As vagas desta atividade estão esgotadas no momento.</p>
+      <p id="enroll-ended" class="alert alert-info hidden">As inscrições para esta atividade já foram encerradas.</p>
       <div id="enroll-alert" class="alert" role="alert"></div>
 
       <form id="enroll-form" class="form" novalidate>
@@ -48,7 +50,7 @@
             <input id="enroll-email" name="email" type="email" placeholder="voce@exemplo.com" autocomplete="email">
           </div>
 
-          <div id="guardian-fields" class="panel panel-soft hidden">
+          <div id="guardian-fields" class="panel panel-soft guardian-box hidden">
             <h3>Dados do responsável</h3>
             <p class="muted small">Como o participante tem menos de 18 anos, informe o responsável legal.</p>
             <div class="form-row cols-2">
@@ -63,7 +65,7 @@
             </div>
           </div>
 
-          <div class="panel panel-soft">
+          <div class="panel panel-soft lgpd-box">
             <p class="small"><strong>Seus dados (LGPD):</strong> usamos nome, telefone, data de nascimento e, se for menor de idade,
               os dados do responsável apenas para organizar as turmas e falar com você sobre esta atividade.
               Não pedimos CPF, endereço nem foto.</p>
@@ -83,17 +85,22 @@
 
       <div id="enroll-success" class="hidden" aria-live="polite">
         <p class="alert alert-success">Pré-inscrição feita! Guarde o número do protocolo para acompanhar a sua vaga.</p>
-        <div class="panel panel-soft protocol-box">
-          <span class="muted small">Seu protocolo</span>
+        <div class="panel protocol-box protocol-stamp">
+          <span class="protocol-label">Seu protocolo</span>
           <strong id="enroll-protocol" class="protocol-code"></strong>
           <span class="muted small">Situação: <strong>aguardando confirmação da equipe</strong></span>
         </div>
+        <p class="copy-row">
+          <button id="enroll-copy" class="btn btn-secondary" type="button">Copiar protocolo</button>
+          <span id="enroll-copy-status" class="small" aria-live="polite"></span>
+        </p>
         <div class="form-actions">
           <a id="enroll-lookup-link" class="btn" href="/consulta.html">Consultar minha inscrição</a>
           <a class="btn btn-secondary" href="/">Voltar para a programação</a>
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">

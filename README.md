@@ -157,7 +157,9 @@ O `DB_PATH` definido no terminal vale mais que o do `.env`.
 1. **Catálogo** (`/`): buscar "violão", filtrar por **Artes Visuais** e ver a **Xilogravura esgotada**.
 2. **Pré-inscrição**: abrir a **Oficina de Violão Popular**. Digitar uma data de nascimento de menor de idade para
    mostrar os campos do responsável e o aviso de LGPD, concluir e anotar o protocolo `NMJ-…`.
-3. **Regras**: tentar a **Aquarela** (inscrições encerradas) e a **Dança** com alguém de 10 anos (idade mínima).
+3. **Regras**: abrir a **Aquarela**, que já aparece com o carimbo "Inscrições encerradas" e o formulário bloqueado antes
+   de qualquer envio (o servidor também recusa, se alguém tentar pela API); depois tentar a **Dança** com alguém de
+   10 anos (idade mínima).
 4. **Consulta** (`/consulta.html`): protocolo + telefone usado na inscrição.
 5. **Área da equipe** (`/admin/`): entrar com o usuário criado pelo `admin:create`.
    - **Inscrições**: confirmar a inscrição recém-feita e cancelar outra; no catálogo, a vaga volta na hora.

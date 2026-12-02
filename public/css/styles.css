@@ -453,23 +453,27 @@ th[aria-sort="descending"] button.sort::after { content: " ▼"; }
 .date-day { font-family: var(--font-display); font-size: 1.7rem; }
 .date-month { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent); }
 
-/* Sold out: a rubber stamp across the card (the "Esgotado" badge stays for screen readers and tests) */
-.catalog-card.is-sold-out::after {
-  content: 'Esgotado' / '';
-  position: absolute;
-  bottom: 22px;
-  right: 14px;
+/* Stamps: sold out / ended (cards and detail) and enrollment status (lookup). Real text, not ::after. */
+.card-stamp, .status-stamp {
+  display: inline-block;
+  margin: 0;
   padding: 2px 10px;
-  border: 3px solid var(--color-danger);
+  border: 3px solid currentColor;
   color: var(--color-danger);
+  background: var(--color-surface);
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  transform: rotate(-8deg);
-  opacity: 0.9;
-  pointer-events: none;
+  line-height: 1.3;
+  transform: rotate(-4deg);
 }
+.card-stamp { font-size: 1.2rem; align-self: flex-start; margin: 2px 0 4px 4px; }
+.is-ended .card-stamp, .is-ended .status-stamp { color: var(--color-muted); }
+.status-stamp { font-size: 1.3rem; justify-self: start; }
+.status-pending { color: #8f6208; }
+.status-confirmed { color: var(--color-success); }
+.status-cancelled { color: var(--color-danger); }
 
 /* Seats meter (<meter>, no inline style): green, amber from 60%, red from 85% */
 .seats-meter {
@@ -507,3 +511,101 @@ th[aria-sort="descending"] button.sort::after { content: " ▼"; }
   .catalog-card:hover, .catalog-card:focus-within,
   .catalog-card .btn:hover { transform: none; }
 }
+
+/* ===== Activity detail and pre-enrollment form ===== */
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.detail-layout > .panel { margin: 0; }
+@media (min-width: 960px) { .detail-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+
+.detail-card, .enroll-panel, .ticket-panel, .lookup-result {
+  border: 2px solid var(--color-ink);
+  box-shadow: var(--shadow-print);
+  padding: 20px;
+}
+.detail-card, .lookup-result { border-top: 10px solid var(--cat, var(--color-ink)); }
+.detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.detail-card h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); margin: 0 0 12px; text-shadow: 2px 2px 0 var(--color-accent); }
+.detail-card .status-stamp { margin: 4px 0 16px; }
+.detail-lead { font-size: 1.1rem; }
+.detail-card .detail-meta { padding: 0; list-style: none; }
+.detail-card .detail-meta strong { color: var(--color-ink); }
+.detail-card .seats-meter { margin: 4px 0 8px; }
+.detail-section {
+  margin: 24px 0 8px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--color-line);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.enroll-panel h2 { margin-top: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; }
+.enroll-panel fieldset:disabled { opacity: 0.5; }
+.enroll-panel .alert-info { font-weight: 700; border: 2px solid var(--color-ink); }
+
+/* Guardian block (under 18): clearly marked, appears with a short slide */
+.guardian-box {
+  background: var(--color-warning-bg);
+  border: 2px solid var(--color-ink);
+  border-left: 10px solid var(--color-accent);
+  animation: reveal 0.25s ease-out;
+}
+.guardian-box h3 { font-size: 1.05rem; }
+.guardian-box .muted { color: #5a4300; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+
+/* LGPD consent: dashed while unchecked, solid green once accepted */
+.lgpd-box { background: var(--color-surface); border: 2px dashed var(--color-ink); }
+.lgpd-box:has(input:checked) { border-style: solid; border-color: var(--color-success); }
+.lgpd-box .checkbox { min-height: 44px; align-items: center; padding: 6px 0; cursor: pointer; }
+.lgpd-box .checkbox input { width: 24px; height: 24px; margin: 0; flex: 0 0 auto; accent-color: var(--color-success); }
+
+/* Field errors: bold, with a marker, contrast ≥ 4.5:1 on every background they appear on */
+.field-error { font-weight: 700; display: flex; gap: 6px; align-items: baseline; }
+.field-error::before {
+  content: '!' / '';
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: var(--color-danger);
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-width: 2px; }
+
+/* Protocol stamp (success screen): big, easy to select (one click selects it all) and to copy */
+.protocol-stamp {
+  margin: 16px 4px;
+  padding: 18px 12px;
+  background: var(--color-surface);
+  border: 3px solid var(--color-primary-dark);
+  box-shadow: inset 0 0 0 4px var(--color-surface), inset 0 0 0 6px var(--color-primary-dark);
+  transform: rotate(-1.5deg);
+}
+.protocol-label { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-primary-dark); }
+.protocol-code {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--color-primary-dark);
+  user-select: all;
+  letter-spacing: 0.06em;
+}
+.protocol-stamp .protocol-code { font-size: clamp(1.8rem, 9vw, 2.4rem); }
+.copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
+
+/* Lookup page */
+.hero-compact { padding-bottom: 18px; }
+.hero-compact h1 { font-size: clamp(2rem, 8vw, 3rem); }
+.lookup-result .result-header { align-items: center; }
+.lookup-result h2 { font-size: 1.15rem; }
+.lookup-result .protocol-code { font-size: 1.35rem; display: inline-block; }
+.lookup-result .detail-meta { padding: 0; list-style: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .guardian-box { animation: none; }
+}
+.lookup-result .status-stamp { font-size: 1.05rem; }
+@media (min-width: 640px) { .lookup-result .status-stamp { font-size: 1.3rem; } }
